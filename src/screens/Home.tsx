@@ -55,7 +55,7 @@ export function Home() {
           </figure>
           <figure>
             <SceneFix />
-            <figcaption>Now Tolu practises only those, 15 minutes a day, even with no data. The estimate moves after every answer.</figcaption>
+            <figcaption>Now Tolu spends 15 minutes a day mostly on those, even with no data. The estimate moves after every answer.</figcaption>
           </figure>
         </div>
       </section>
@@ -107,11 +107,14 @@ export function Home() {
         <h2 className="h-big">What you get</h2>
         <div className="gets">
           <div><h3>Your path, in order</h3><p>Choose 150, 200, 250 or 300. Yege lists the topics that get you there and spreads them over the {days || 'remaining'} days to UTME.</p></div>
+          <div><h3>Full mock exam</h3><p>180 questions, 2 hours, score over 400. A short 27-minute one too. If your battery dies, carry on where you stopped.</p></div>
+          <div><h3>Corrections</h3><p>Every question you miss comes back until you have got it right twice.</p></div>
           <div><h3>Explain am</h3><p>Any answer explained in English, Pidgin, Yorùbá, Hausa or Igbo.</p></div>
           <div><h3>Your notes, as questions</h3><p>Take a photo of one page. Get 5 questions from it.</p></div>
           <div><h3>Challenge a friend</h3><p>Send a WhatsApp link. They answer the same 10 questions, no account needed.</p></div>
           <div><h3>No data? Still works</h3><p>Questions stay on your phone after the first load. The app itself is smaller than most photos.</p></div>
           <div><h3>The exam’s own keys</h3><p>A, B, C, D to answer and N for next, with a calculator on screen.</p></div>
+          <div><h3>Your result picture</h3><p>One picture of your score and path, ready for your WhatsApp status or X.</p></div>
         </div>
       </section>
 
@@ -121,12 +124,21 @@ export function Home() {
           It is an estimate, not a JAMB result, and we have not yet compared it with real results. It gets steadier as you answer more. The
           working is simple: how often JAMB asks a topic, times how often you miss it. No AI touches your score.
         </Faq>
-        <Faq q="What does “+18 marks” mean?">
+        <Faq q={`What does “+${Math.round(EX_PATH[0].gain)} marks” mean?`}>
           It is how much your estimate would rise if you got {MASTERED * 100}% of that topic right.
+        </Faq>
+        <Faq q="Is this better than random practice?">
+          We tested the order on 6,000 simulated students, not real ones. Over 30 days it gained a little more than random past questions,
+          and much more than giving every topic equal time. It helped slow learners most. You can run the test yourself:{' '}
+          <a href="https://github.com/Alike001/yege" target="_blank" rel="noreferrer">the code is open</a>.
         </Faq>
         <Faq q="Where do the questions come from?">
           From JAMB past papers collected by <a href="https://aloc.com.ng" target="_blank" rel="noreferrer">ALOC Station</a>. Questions made from
           your notes are written by AI and are kept apart from your estimate.
+        </Faq>
+        <Faq q="What about the JAMB novel?">
+          JAMB’s novel for 2027 is Wounds to Wings by Samuel Adekoya. There are no past questions on it yet, so read the book. Yege leaves
+          out questions on older novels, because they cannot help you.
         </Faq>
         <Faq q="Which subjects?">English, {SUBJECTS.map((x) => x.label).join(', ')}.</Faq>
         <Faq q="Does it cost anything?">No. There is no payment, no account and no advert.</Faq>
