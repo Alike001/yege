@@ -15,6 +15,8 @@ export const config = { maxDuration: 30 }
 
 
 
+// The shared cache outlives a deploy. Raise a subject's number when its question set changes.
+const VERSION: Record<string, number> = { 'english-language': 2 }
 const TTL = 60 * 60 * 48 // seconds
 
 /** Cleaned, then filed under a topic (ours when ALOC sends none). */
@@ -60,7 +62,8 @@ export async function GET(request: Request) {
 
   if (!/^[a-z-]{2,40}$/.test(subject)) return json({ error: 'bad subject' }, 400)
 
-  const hit = (await cache.get(`pool:${subject}`)) as string | null
+  const slot = `pool:${subject}:${VERSION[subject] || 1}`.replace(/:1$/, '')
+  const hit = (await cache.get(slot)) as string | null
   if (hit) return raw(hit)
 
   const key = process.env.ALOC_API_KEY
@@ -119,7 +122,7 @@ export async function GET(request: Request) {
     })
     // Never keep a thin pool (ALOC hiccup or credits finished) for two days.
     if (questions.length < 30) return raw(body, 300)
-    await cache.set(`pool:${subject}`, body, { ttl: TTL })
+    await cache.set(slot, body, { ttl: TTL })
     return raw(body)
   } catch (e: any) {
     return json({ error: String(e?.message || e) }, 502)
