@@ -44,8 +44,8 @@ export default defineConfig(({ mode }) => {
           name: 'Yege: find your JAMB marks',
           short_name: 'Yege',
           description: 'See where you are losing JAMB marks and win them back, 15 minutes a day.',
-          theme_color: '#f6f0e1',
-          background_color: '#f6f0e1',
+          theme_color: '#fbb80f',
+          background_color: '#fbb80f',
           display: 'standalone',
           start_url: '/',
           icons: [
@@ -55,7 +55,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg}'],
+          globPatterns: ['**/*.{js,css,html,svg,woff2}'],
           navigateFallbackDenylist: [/^\/api/],
           runtimeCaching: [
             {
