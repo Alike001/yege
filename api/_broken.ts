@@ -2,7 +2,7 @@
 // On 17 Dec 2026 a second AI model answered 896 served questions without seeing the key. Every disagreement was then
 // reviewed one by one, also with AI help. These are the ones whose key is wrong, that fit two options, or that need a picture or text we do not have.
 const IDS = `
-mathematics: 8ead5a61 bff25460 c4da2db6
+mathematics: 37ad5ef8 8ead5a61 bff25460 c4da2db6
 chemistry: 0c786614 10c6e64b adbaee38 dd0fe18d
 biology: 0f51500b 4192a68c 4e36b7f3 4f827956 52e7bd91 5d152fcf 781f5743 7c17e7f9 c1782081
 economics: 017ea610 19ec2016 1b3170b6 9c03347e a7190e94 c0017ca8 ccd544c5 cfcf7c97 dabd15bb dd51b7bc

@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Count, N, usePools, useFocus, Waiting } from '../ui/bits'
 import { Quiz } from '../ui/Quiz'
 import { Arrive } from '../ui/Road'
+import { horn } from '../lib/sound'
 import { get, record, set, tickStreak, useSave } from '../lib/store'
 import { aimFor, estimateAll, todaySet, type Item } from '../lib/engine'
 import { passed } from '../lib/crowd'
@@ -22,13 +23,25 @@ function Ask({ items, pools, start, onDone }: { items: Item[]; pools: Pool[]; st
   const s = useSave()
   const { total } = estimateAll(pools, s.stats)
   const d = total - start
+  // Passing 150, 200, 250 or 300 for the first time ever is worth a horn.
+  const [hit, setHit] = useState<{ mark: number; at: number } | null>(null)
+  useEffect(() => {
+    const best = Math.max(get().best ?? 0, start, ...get().history.map((x) => x.total))
+    if (total <= best) return
+    const mark = [300, 250, 200, 150].find((m) => best < m && total >= m)
+    set({ best: total })
+    if (!mark) return
+    setHit({ mark, at: total })
+    horn(3)
+  }, [total, start])
   return (
     <Quiz
+      cheer={hit && <div className="cheer" role="status"><p><b>You passed {hit.mark}!</b> Your estimate is now {hit.at} of 400.</p></div>}
       items={items}
       top={<span className="live" aria-label={`Estimated score ${total} of 400`}><b><Count to={total} /></b>{d !== 0 && <i className={d > 0 ? 'up' : 'down'}>{d > 0 ? `+${d}` : `−${-d}`}</i>}</span>}
       topicLabel={(sub, t) => pools.find((p) => p.subject === sub)?.topics.find((x) => x.name === t)?.label || t}
       canReport
-      onAnswer={record}
+      onAnswer={(a) => { setHit(null); record(a) }}
       onDone={onDone}
     />
   )

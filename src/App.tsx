@@ -45,8 +45,10 @@ export default function App() {
       window.removeEventListener('yege:bytes', b)
     }
   }, [])
+  // Answering a race is a page of its own, but the same race: keep it running while Back moves between them.
+  const page = h.startsWith('/race/') ? h.split('/').slice(0, 3).join('/') : h
   const screen = h.startsWith('/d/') ? <Duel code={h.slice(3)} />
-    : h.startsWith('/race') ? <Race key={h} code={h.slice(6).toLowerCase()} />
+    : h.startsWith('/race') ? <Race code={h.slice(6).toLowerCase()} />
     : h.startsWith('/setup') ? <Setup next={h.slice(7)} />
     : h === '/practise' ? <Practise />
     : h.startsWith('/learn/') ? <Learn key={h} subject={h.split('/')[2]} topic={h.split('/')[3] ?? ''} />
@@ -63,7 +65,7 @@ export default function App() {
     <>
       <Nav at={h} />
       {!online && <p className="offline" role="status">You are offline. Everything you have already downloaded still works.</p>}
-      <main key={h}>{screen}</main>
+      <main key={page}>{screen}</main>
       <footer className="wrap foot">
         Yege means “to pass” in Yorùbá. Not affiliated with JAMB. Questions by <a href="https://aloc.com.ng" target="_blank" rel="noreferrer">ALOC Station</a>.
         Data used on questions today: {kb(bytes)}.

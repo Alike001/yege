@@ -3,10 +3,11 @@ import { Html, plain } from './Html'
 import { Calc } from './Calc'
 import { Danfo } from './Danfo'
 import { label as subjLabel, LANGS } from '../lib/subjects'
-import { get, reject, set } from '../lib/store'
+import { get, reject, set, useSave } from '../lib/store'
 import { getJSON } from '../lib/data'
 import type { Item } from '../lib/engine'
 import type { Answer } from '../lib/types'
+import { brake, horn } from '../lib/sound'
 
 type Props = {
   items: Item[]
@@ -18,11 +19,13 @@ type Props = {
   from?: number // questions already answered before the page was reopened
   aiExplain?: boolean
   canReport?: boolean
+  cheer?: ReactNode // shown under the road when something worth celebrating happens
 }
 
-export function Quiz({ items, topicLabel, onAnswer, onDone, top, road, from = 0, aiExplain = true, canReport = false }: Props) {
+export function Quiz({ items, topicLabel, onAnswer, onDone, top, road, from = 0, aiExplain = true, canReport = false, cheer }: Props) {
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<Answer[]>([])
+  const { mute } = useSave()
   const [calc, setCalc] = useState(false)
   const [bad, setBad] = useState(() => new Set<string>())
   const it = items[i]
@@ -36,6 +39,8 @@ export function Quiz({ items, topicLabel, onAnswer, onDone, top, road, from = 0,
       const next = [...answers]
       next[i] = a
       setAnswers(next)
+      if (a.correct) horn()
+      else brake()
       onAnswer?.(a)
     },
     [answers, i, q, it, onAnswer],
@@ -67,10 +72,11 @@ export function Quiz({ items, topicLabel, onAnswer, onDone, top, road, from = 0,
       {road ?? <div className="trip" style={{ '--at': `${pct}%` } as React.CSSProperties}>
         <div className="trip-road" aria-hidden>
           {items.map((x, k) => <i key={x.q.id} className={answers[k] ? (answers[k].correct ? 'ok' : 'no') : ''} />)}
-          <span><Danfo /></span>
+          <span><i className={done?.correct ? 'hop' : undefined}><Danfo /></i></span>
         </div>
         {top}
       </div>}
+      {cheer}
       <div className="quiz-in">
         <div className="question">
           <p className="qmeta">
@@ -91,7 +97,7 @@ export function Quiz({ items, topicLabel, onAnswer, onDone, top, road, from = 0,
                 <li key={k}>
                   <button className={cls.join(' ')} disabled={!!done} onClick={() => pick(k)} aria-label={`Option ${k}: ${plain(v)}`}>
                     <span className="bub">{k}</span>
-                    <Html as="span" html={v} />
+                    <Html as="span" html={v.trim()} />
                   </button>
                 </li>
               )
@@ -110,6 +116,7 @@ export function Quiz({ items, topicLabel, onAnswer, onDone, top, road, from = 0,
           </div>
           <div className="tools">
             <button className="quiet" onClick={() => setCalc(!calc)}>{calc ? 'Hide calculator' : 'Calculator'}</button>
+            <button className="quiet" aria-pressed={!mute} onClick={() => set({ mute: !mute })}>{mute ? 'Sound is off' : 'Sound is on'}</button>
             {done && canReport && (bad.has(q.id)
               ? <span>Removed. It will not count.</span>
               : <button className="quiet" onClick={() => { reject(q.id); setBad(new Set(bad).add(q.id)) }}>Bad question? Remove it</button>)}

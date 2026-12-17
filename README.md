@@ -35,7 +35,9 @@ Students already study in WhatsApp groups. One person starts a race and sends th
 - **It ends with a lesson, not a trophy.** "All 4 of you missed Modern Physics", then straight to that topic.
 - **Right answers count, not speed.** There are no prizes, no stakes and no national ranking.
 - **Nobody has to wait.** A race stays open for about 3 days. One screen in class? Point phones at the QR code.
-- **On your own?** Race three robots, clearly marked, and your own last run. After one robot race in a subject, the next ones work offline.
+- **Nothing gets lost.** Your races stay on the Race page. Go back, close the page or lose your battery, and you carry on at the same question.
+- **Different subjects in one class?** A mixed race takes 10 questions from English and three more.
+- **On your own?** Three robots, clearly marked, drive with you until a classmate joins. They never count in the class result. You can also race them offline after one race in that subject.
 
 How it works: the race code decides the 10 questions, so everyone gets the same set ([`api/_race.ts`](api/_race.ts)). Positions live in Vercel's cache for about 3 days ([`api/race.ts`](api/race.ts)): the name you type, and which questions you got right. Each phone resends its own answers every few seconds, so a lost save repairs itself. In two runs on the live site with 25 scripted players answering together, one ended exact and the other had 2 buses one answer behind, before that repair.
 
@@ -48,6 +50,7 @@ How it works: the race code decides the 10 questions, so everyone gets the same 
 - **Explain am:** any answer explained in English, Pidgin, Yorùbá, Hausa or Igbo.
 - **Notes to questions:** photograph a page of notes and get 5 questions from it.
 - **Challenge a friend:** a WhatsApp link to a set you just finished. Nothing is stored on a server.
+- **Sounds and milestones:** a danfo horn for a right answer, air brakes for a wrong one, and a cheer when your estimate first passes 150, 200, 250 or 300. One tap turns sound off.
 - **Offline:** after the first download, lessons, practice and mocks work without data.
 
 ## How the score works
@@ -81,7 +84,7 @@ So the gain over well-mixed random practice is small, and largest for students w
 - "Ahead of 58 of every 100 candidates" is also an estimate. It uses UTME 2025 totals and assumes scores are spread evenly inside each published band ([`src/lib/crowd.ts`](src/lib/crowd.ts)).
 - ALOC's free plan does not tag every question by topic, so Gemini tagged 935 of them. On a check of 276 questions that ALOC had tagged itself, the two agreed on 232 (84%; English was lowest at 71%). The tags only choose which questions you practise. The topic shares are ALOC's own.
 - Explanations and questions made from notes are written by AI and can be wrong.
-- Some published answer keys are wrong. A second AI model answered 896 of our questions without seeing the key, and each of the 151 disagreements was then reviewed, also with AI help. 90 questions were removed: wrong key, two right answers, or a missing picture ([`api/_broken.ts`](api/_broken.ts)). Questions with diagrams have not had this check, and some mistakes will remain.
+- Some published answer keys are wrong. A second AI model answered 896 of our questions without seeing the key, and each of the 151 disagreements was then reviewed, also with AI help. 91 questions were removed: wrong key, two right answers, a formula that prints wrongly, or a missing picture ([`api/_broken.ts`](api/_broken.ts)). Questions with diagrams have not had this check, and some mistakes will remain.
 - Past questions come from scanned papers. Yege drops ones with a missing diagram or repeated options, but some typing errors remain.
 - JAMB's novel for 2027 is *Wounds to Wings*. No past questions exist for it, so Yege leaves out questions on older novels and tells students to read the book. Literature set books also change, and those questions are not filtered yet.
 

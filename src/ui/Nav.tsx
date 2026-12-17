@@ -1,4 +1,5 @@
 import { useSave } from '../lib/store'
+import { stopDriving } from '../lib/race'
 
 const TABS = [
   { to: '/map', name: 'My road', d: 'M6 21 C6 14 18 15 18 8 M18 8 a3 3 0 1 0 -.01 0 M6 21 h.01' },
@@ -26,7 +27,9 @@ export function Nav({ at }: { at: string }) {
       <header className="topnav">
         <a className="word" href="#/">Yege</a>
         <nav className="bar-links" aria-label="Main">{links}</nav>
-        <a className="leave quiet" href={s.checked ? '#/map' : '#/'}>Stop and leave</a>
+        {at.startsWith('/race/')
+          ? <button className="leave quiet" onClick={stopDriving}>Back to the race</button>
+          : <a className="leave quiet" href={s.checked ? '#/map' : '#/'}>Stop and leave</a>}
         <a className="cta sm" href={s.checked ? '#/today' : '#/setup'}>{s.checked ? 'Practise now' : 'Find my marks'}</a>
       </header>
       <nav className="tabbar" aria-label="Main">{links}</nav>

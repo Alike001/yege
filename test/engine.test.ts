@@ -1,5 +1,5 @@
 import { broken } from '../api/_broken.ts'
-import { cleanName, raceSet } from '../api/_race.ts'
+import { cleanName, codeFor, RACE_SUBJECTS, raceQuestions, raceSet, subjectsOf } from '../api/_race.ts'
 import { classMissed, merge } from '../src/lib/race.ts'
 import { behind, CROWD, ofHundred } from '../src/lib/crowd.ts'
 import { LESSONS } from '../src/lib/lessons.ts'
@@ -204,4 +204,23 @@ test('names keep Nigerian letters and lose markup', () => {
 test('questions with a wrong answer key are never served', () => {
   assert.equal(broken('7cc8f831-22e5-4b16-b322-c59b464c2b1a'), true) // David's rebuke was to Abner, the key says Abishai
   assert.equal(broken('a69a86a0-e2d9-4635-8c8a-f9ab06a15012'), false)
+})
+test('every set of three subjects beside English survives the trip through a mixed race code', () => {
+  const seen = new Set<string>()
+  for (let a = 1; a < 12; a++) for (let b = a + 1; b < 12; b++) for (let c = b + 1; c < 12; c++) {
+    const want = [0, a, b, c].map((i) => RACE_SUBJECTS[i])
+    const code = codeFor([want[2], want[0], want[3], want[1]], (n) => 'a'.repeat(n)) // in any order
+    assert.deepEqual(subjectsOf(code), want)
+    seen.add(code)
+  }
+  assert.equal(seen.size, 165)
+  assert.deepEqual(subjectsOf(codeFor(['physics'], (n) => 'z'.repeat(n))), ['physics'])
+  for (const bad of ['', 'zzzzzz', 'oabcde', 'ab1cde', 'abcdefg']) assert.equal(subjectsOf(bad), null)
+})
+test('a mixed race has ten questions from all four subjects and never repeats a topic in one subject', () => {
+  const pools = withQuestions(6)
+  const qs = raceQuestions('mabcde', pools)
+  assert.deepEqual(pools.map((p) => qs.filter((q) => q.subject === p.subject).length), [3, 3, 2, 2])
+  assert.equal(new Set(qs.map((q) => `${q.subject}/${q.topic}`)).size, 10)
+  assert.deepEqual(raceQuestions('mabcde', pools), qs)
 })

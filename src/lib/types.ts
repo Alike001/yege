@@ -44,4 +44,7 @@ export type Save = {
   history: { at: number; total: number }[]
   checked: boolean // finished "Find my marks"
   streak: { last: string; days: number }
+  best?: number // highest estimate so far, so a milestone is celebrated once
+  mute?: boolean // sounds off
+  raceWith?: string[] // subjects of the last race this student started
 }
