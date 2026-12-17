@@ -25,6 +25,9 @@ export async function getJSON<T>(url: string, init?: RequestInit): Promise<T> {
   return j
 }
 
+/** “States Of Matter” reads better as “States of Matter”. */
+export const tidy = (s: string) => s.replace(/ (Of|And|As|A|In|The|To|For)\b/g, (w) => w.toLowerCase())
+
 export function cachedPool(subject: string): Pool | null {
   try {
     return JSON.parse(localStorage.getItem(PKEY(subject)) || 'null')
@@ -39,6 +42,7 @@ export async function loadPool(subject: string): Promise<Pool> {
   try {
     const p = await getJSON<Pool>(`/api/pool?subject=${subject}`)
     if (!p.questions?.length) throw new Error('empty pool')
+    p.topics.forEach((t) => (t.label = tidy(t.label)))
     // keep questions we already had, so offline practice keeps growing
     if (c) {
       const ids = new Set(p.questions.map((q) => q.id))

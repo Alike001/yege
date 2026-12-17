@@ -199,3 +199,11 @@ export function mockSet(pool: Pool, size: number, online = true): Item[] {
   const key = (q: Q) => q.passage || ''
   return qs.sort((a, b) => key(b).localeCompare(key(a))).map((q) => ({ subject: pool.subject, q }))
 }
+
+/** Practice on one topic: questions not seen yet first, then the ones seen longest ago. */
+export function topicSet(pool: Pool, topic: string, seen: Record<string, number>, n = 5): Item[] {
+  return shuffle(pool.questions.filter((q) => q.topic === topic && (navigator.onLine || !q.image)))
+    .sort((a, b) => (seen[a.id] ?? 0) - (seen[b.id] ?? 0))
+    .slice(0, n)
+    .map((q) => ({ subject: pool.subject, q }))
+}

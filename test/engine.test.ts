@@ -1,3 +1,5 @@
+import { behind, CROWD, ofHundred } from '../src/lib/crowd.ts'
+import { LESSONS } from '../src/lib/lessons.ts'
 // Run with: pnpm test
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -150,4 +152,18 @@ test('questions nobody could answer fairly are dropped', () => {
   assert.equal(raw({ text: 'In the diagram above, find x.' }), null, 'missing diagram')
   assert.equal(raw({ text: 'Who was Aliya?', section: 'This question is based on Bolaji Abdullahi\'s Sweet Sixteen' }), null, 'old novel')
   assert.equal(raw({ text: 'choose the most appropriate option nearest in meaning to the word(s) underlined.' }), null, 'instruction only')
+})
+
+test('the crowd adds up to JAMB’s published UTME 2025 totals', () => {
+  assert.equal(Math.round(behind(400)), CROWD)
+  assert.equal(Math.round(CROWD - behind(200)), 565_988)
+  assert.equal(Math.round(CROWD - behind(250)), 117_373)
+  assert.equal(Math.round(CROWD - behind(300)), 17_025)
+  assert.equal(ofHundred(400), 99)
+  for (let x = 1; x <= 400; x++) assert.ok(behind(x) >= behind(x - 1))
+})
+
+test('every lesson belongs to a real topic and ends with an answer', () => {
+  for (const topics of Object.values(LESSONS))
+    for (const l of Object.values(topics)) assert.ok(l.steps.length >= 2 && l.answer && l.trap && l.board)
 })
