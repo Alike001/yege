@@ -36,6 +36,9 @@ export function MarksMap() {
       <button className="btn ghost" style={{ marginTop: 18 }} onClick={() => go('/snap')}>
         Turn my notes into questions
       </button>
+      <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => go(`/asks/${s.subjects[1]}`)}>
+        What JAMB really asks
+      </button>
 
       <details className="subj" style={{ marginTop: 22 }}>
         <summary><span>How is this worked out?</span></summary>

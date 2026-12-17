@@ -7,9 +7,9 @@ import { Today } from './screens/Today'
 import { Snap } from './screens/Snap'
 import { Example } from './screens/Example'
 import { daysToExam } from './lib/exam'
+import { WhatJambAsks } from './screens/Asks'
 import { Duel } from './screens/Duel'
 import { bytesToday, kb } from './lib/data'
-import { useSave } from './lib/store'
 
 function useHash() {
   const [h, setH] = useState(location.hash.slice(1) || '/')
@@ -26,7 +26,6 @@ function useHash() {
 
 export default function App() {
   const h = useHash()
-  const s = useSave()
   const [bytes, setBytes] = useState(bytesToday)
   const [online, setOnline] = useState(navigator.onLine)
   useEffect(() => {
@@ -46,13 +45,14 @@ export default function App() {
     : h === '/check' ? <Check />
     : h === '/map' ? <MarksMap />
     : h === '/today' ? <Today />
+    : h.startsWith('/asks') ? <WhatJambAsks subject={h.slice(6)} />
     : h === '/example' ? <Example />
     : h === '/snap' ? <Snap />
     : <Home />
   return (
-    <div className="app">
+    <div className={h === '/' ? 'app wide' : 'app'}>
       <header className="top">
-        <a className="brand" href={s.checked ? '#/map' : '#/'}>Yege</a>
+        <a className="brand" href="#/">Yege</a>
         <span className="small muted">{!online ? 'Offline, still working' : daysToExam() ? `${daysToExam()} days to UTME` : 'UTME is on'}</span>
       </header>
       <main>{screen}</main>
