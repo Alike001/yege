@@ -1,5 +1,5 @@
 // The race on the phone: codes, live positions, what the class missed, and the computer buses.
-import { cachedPool, getJSON, tidy } from './data.ts'
+import { cachedPool, getJSON, loadPool, tidy } from './data.ts'
 import { RACE_SIZE, RACE_SUBJECTS, raceSet, seeded, subjectOf } from '../../api/_race.ts'
 import type { Q } from './types'
 
@@ -74,11 +74,10 @@ const BOTS: [string, number, number][] = [['Robot 1', 0.45, 14], ['Robot 2', 0.6
 const lastKey = (id: string) => `yege:last-race:${subjectOf(id)}`
 export const keepLast = (id: string, r: string) => localStorage.setItem(lastKey(id), r)
 
-/** A race against the computer needs no data once the subject is on the phone. */
-export function offlineRace(id: string): RaceQs | null {
-  const p = cachedPool(subjectOf(id))
-  const questions = p ? raceSet(id, p) : []
-  return p && questions.length === RACE_SIZE ? { subject: p.subject, questions, topics: Object.fromEntries(p.topics.map((t) => [t.name, t.label])) } : null
+/** A race against the computer. Uses the saved subject when there is no connection. */
+export async function robotRace(id: string): Promise<RaceQs> {
+  const p = cachedPool(subjectOf(id)) ?? (await loadPool(subjectOf(id)))
+  return { subject: p.subject, questions: raceSet(id, p), topics: Object.fromEntries(p.topics.map((t) => [t.name, t.label])) }
 }
 
 /** Computer buses, always labelled, plus your own last run in this subject. They play at a human pace from the moment you start. */

@@ -5,7 +5,7 @@ import { Qr } from '../ui/Qr'
 import { Explain, Question, Quiz } from '../ui/Quiz'
 import { Html } from '../ui/Html'
 import { lessonFor } from '../lib/lessons'
-import { bots, classMissed, hardest, keepLast, keepRun, lastRun, merge, myRun, newCode, offlineRace, RACE_SIZE, right, sync, type Player, type RaceQs } from '../lib/race'
+import { bots, classMissed, hardest, keepLast, keepRun, lastRun, merge, myRun, newCode, robotRace, RACE_SIZE, right, sync, type Player, type RaceQs } from '../lib/race'
 import { ENGLISH, label, SUBJECTS } from '../lib/subjects'
 import { get, record, set, tickStreak, useSave } from '../lib/store'
 import { CODE } from '../../api/_race'
@@ -107,12 +107,13 @@ function Run({ id, pc }: { id: string; pc: boolean }) {
 
   const beat = useCallback(async (withQuestions = false) => {
     const l = latest.current
-    const local = pc && offlineRace(id)
-    if (local) {
+    if (pc) {
+      // Robots need no server: save the subject on the phone, so the next race works without data.
+      const local = await robotRace(id)
       setMe('me')
       return setRace(local)
     }
-    const r = await sync(id, { withQuestions, ...(l.joined && !pc ? { name: l.name || 'Me', run: l.run } : {}) })
+    const r = await sync(id, { withQuestions, ...(l.joined ? { name: l.name || 'Me', run: l.run } : {}) })
     setMe(r.me || 'me')
     setOthers((old) => merge(old, r.players))
     if (r.questions) setRace({ subject: r.subject, questions: r.questions, topics: r.topics ?? {} })

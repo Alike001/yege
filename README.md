@@ -35,7 +35,7 @@ Students already study in WhatsApp groups. One person starts a race and sends th
 - **It ends with a lesson, not a trophy.** "All 4 of you missed Modern Physics", then straight to that topic.
 - **Right answers count, not speed.** There are no prizes, no stakes and no national ranking.
 - **Nobody has to wait.** A race stays open for about 3 days. One screen in class? Point phones at the QR code.
-- **On your own?** Race three robots, clearly marked, and your own last run. After the first load of a subject this works offline.
+- **On your own?** Race three robots, clearly marked, and your own last run. After one robot race in a subject, the next ones work offline.
 
 How it works: the race code decides the 10 questions, so everyone gets the same set ([`api/_race.ts`](api/_race.ts)). Positions live in Vercel's cache for about 3 days ([`api/race.ts`](api/race.ts)): the name you type, and which questions you got right. Each phone resends its own answers every few seconds, so a lost save repairs itself. In two runs on the live site with 25 scripted players answering together, one ended exact and the other had 2 buses one answer behind, before that repair.
 
