@@ -1,0 +1,62 @@
+import { useEffect, useState } from 'react'
+import { Home } from './screens/Home'
+import { Setup } from './screens/Setup'
+import { Check } from './screens/Check'
+import { MarksMap } from './screens/Map'
+import { Today } from './screens/Today'
+import { Snap } from './screens/Snap'
+import { Duel } from './screens/Duel'
+import { bytesToday, kb } from './lib/data'
+import { useSave } from './lib/store'
+
+function useHash() {
+  const [h, setH] = useState(location.hash.slice(1) || '/')
+  useEffect(() => {
+    const f = () => {
+      setH(location.hash.slice(1) || '/')
+      window.scrollTo({ top: 0 })
+    }
+    window.addEventListener('hashchange', f)
+    return () => window.removeEventListener('hashchange', f)
+  }, [])
+  return h
+}
+
+export default function App() {
+  const h = useHash()
+  const s = useSave()
+  const [bytes, setBytes] = useState(bytesToday)
+  const [online, setOnline] = useState(navigator.onLine)
+  useEffect(() => {
+    const f = () => setOnline(navigator.onLine)
+    window.addEventListener('online', f)
+    window.addEventListener('offline', f)
+    const b = () => setBytes(bytesToday())
+    window.addEventListener('yege:bytes', b)
+    return () => {
+      window.removeEventListener('online', f)
+      window.removeEventListener('offline', f)
+      window.removeEventListener('yege:bytes', b)
+    }
+  }, [])
+  const screen = h.startsWith('/d/') ? <Duel code={h.slice(3)} />
+    : h === '/setup' ? <Setup />
+    : h === '/check' ? <Check />
+    : h === '/map' ? <MarksMap />
+    : h === '/today' ? <Today />
+    : h === '/snap' ? <Snap />
+    : <Home />
+  return (
+    <div className="app">
+      <header className="top">
+        <a className="brand" href={s.checked ? '#/map' : '#/'}>Yege</a>
+        <span className="small muted">{online ? 'Find your lost JAMB marks' : 'Offline, still working'}</span>
+      </header>
+      <main>{screen}</main>
+      <footer className="foot">
+        Data used on questions today: {kb(bytes)}. Questions: <a href="https://aloc.com.ng" target="_blank" rel="noreferrer">ALOC Station</a>.
+        Yege is not affiliated with JAMB.
+      </footer>
+    </div>
+  )
+}

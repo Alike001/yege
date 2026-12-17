@@ -1,0 +1,96 @@
+import { useState } from 'react'
+import { go, Waiting } from '../ui/bits'
+import { Quiz } from '../ui/Quiz'
+import { getJSON } from '../lib/data'
+import { useSave } from '../lib/store'
+import type { Item } from '../lib/engine'
+import type { Answer } from '../lib/types'
+
+/** Shrink the photo on the phone first: a 4 MB picture becomes about 150 KB of data. */
+async function shrink(file: Blob): Promise<string> {
+  const url = URL.createObjectURL(file)
+  try {
+    const img = new Image()
+    img.src = url
+    await img.decode()
+    const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight))
+    const c = document.createElement('canvas')
+    c.width = Math.round(img.naturalWidth * k)
+    c.height = Math.round(img.naturalHeight * k)
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+    return c.toDataURL('image/jpeg', 0.7).split(',')[1]
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+type Res = { topic: string; questions: { q: string; options: Record<string, string>; answer: string; why: string }[] }
+
+// AI text is plain text, but the question card renders HTML, so escape it.
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+
+export function Snap() {
+  const s = useSave()
+  const [st, setSt] = useState<{ busy?: boolean; err?: string; items?: Item[]; topic?: string; done?: Answer[] }>({})
+
+  const run = async (file: Blob) => {
+    if (!navigator.onLine) return setSt({ err: 'You are offline. This one needs a little data.' })
+    setSt({ busy: true })
+    try {
+      const image = await shrink(file)
+      const r = await getJSON<Res>('/api/ai', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ mode: 'snap', image }),
+      })
+      if (!r.questions?.length) return setSt({ err: 'We could not read any notes in that photo. Try again in brighter light, with the page flat.' })
+      setSt({
+        topic: r.topic,
+        items: r.questions.map((x, i) => ({
+          subject: 'Your notes',
+          q: {
+            id: `snap-${i}`, text: esc(x.q), answer: x.answer, why: x.why, year: 0, topic: r.topic,
+            options: Object.entries(x.options).sort().map(([k, v]) => [k, esc(v)] as [string, string]),
+          },
+        })),
+      })
+    } catch {
+      setSt({ err: 'That did not work just now. Please try again in a moment.' })
+    }
+  }
+
+  if (st.busy) return <Waiting text="Reading your notes and writing 5 questions. About 10 seconds…" />
+  if (st.done)
+    return (
+      <div className="center">
+        <h2>You got {st.done.filter((a) => a.correct).length} of {st.done.length}</h2>
+        <p>on your notes about {st.topic}.</p>
+        <div className="btn-col">
+          <button className="btn" onClick={() => setSt({})}>Use another page</button>
+          <button className="btn ghost" onClick={() => go(s.checked ? '/map' : '/')}>{s.checked ? 'Back to my marks' : 'Back to start'}</button>
+        </div>
+      </div>
+    )
+  if (st.items) return <Quiz items={st.items} onDone={(done) => setSt({ ...st, done })} />
+
+  return (
+    <>
+      <h1>Turn your notes into questions</h1>
+      <p>Take a clear photo of one page. You get 5 JAMB-style questions from it.</p>
+      {st.err && <div className="box" role="alert">{st.err}</div>}
+      <div className="btn-col">
+        <label className="btn filebtn">
+          Take or choose a photo
+          <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) run(f) }} />
+        </label>
+        <button className="btn ghost" onClick={() => fetch('/sample-notes.jpg').then((r) => r.blob()).then(run, () => setSt({ err: 'Could not load the sample page.' }))}>
+          No notes here? Use our sample page
+        </button>
+      </div>
+      <p className="small muted" style={{ marginTop: 16 }}>
+        The photo is sent to Google Gemini to write the questions, and Yege does not keep it. AI can make mistakes, so check against your
+        notes. These do not change your JAMB estimate.
+      </p>
+    </>
+  )
+}
