@@ -1,10 +1,10 @@
 # Yege
 
-**Know your JAMB score, then raise it, one topic at a time.**
+**Find the topics that will raise your JAMB score, then race your class on them.**
 
-**Try it: [yege.vercel.app](https://yege.vercel.app)** · [See an example result](https://yege.vercel.app/#/example) (one tap, no test needed)
+**Try it: [yege.vercel.app](https://yege.vercel.app)** · [See an example result](https://yege.vercel.app/#/example) (one tap, no test needed) · [Race robots in one minute](https://yege.vercel.app/#/race)
 
-![Yege home page: a danfo with an example student's score drives past five topics](docs/home.png)
+![Yege home page: answer a real past question and the danfo drives on](docs/home.png)
 
 *Yege* means "to pass" in Yorùbá. Built for Zura Hack: Beta Edition, Social Impact track.
 
@@ -26,7 +26,20 @@ Your estimated score is painted on a Lagos danfo. Each weak topic is a bus stop 
 2. **See.** The shortest list of topics that takes you to 150, 200, 250 or 300, what each is worth, how many candidates it moves you past, and a timetable up to UTME (15 March 2027).
 3. **Learn and fix.** A 2-minute lesson for the 3 biggest topics in English, Maths, Physics and Chemistry, then past questions on it. Ten questions a day move the bus.
 
-It also has:
+## Race your class
+
+![The end of a race: every bus on one road, and the topic the class missed most](docs/race.png)
+
+Students already study in WhatsApp groups. One person starts a race and sends the link. Everybody gets the same 10 past questions, and every right answer drives their danfo along one live road. No app, no account.
+
+- **It ends with a lesson, not a trophy.** "All 4 of you missed Modern Physics", then straight to that topic.
+- **Right answers count, not speed.** There are no prizes, no stakes and no national ranking.
+- **Nobody has to wait.** A race stays open for about 3 days. One screen in class? Point phones at the QR code.
+- **On your own?** Race three robots, clearly marked, and your own last run. After the first load of a subject this works offline.
+
+How it works: the race code decides the 10 questions, so everyone gets the same set ([`api/_race.ts`](api/_race.ts)). Positions live in Vercel's cache for about 3 days ([`api/race.ts`](api/race.ts)): the name you type, and which questions you got right. Each phone resends its own answers every few seconds, so a lost save repairs itself. In two runs on the live site with 25 scripted players answering together, one ended exact and the other had 2 buses one answer behind, before that repair.
+
+## It also has
 
 - **Exam hall:** 180 questions, 2 hours, 4 subjects, marked over 400. If the battery dies, you continue where you stopped. There is a 27-minute version too.
 - **8-key trainer:** JAMB's exam can be done with A, B, C, D, N, P, S and R. Students who have never used a computer learn them in a minute.
@@ -34,7 +47,7 @@ It also has:
 - **Corrections:** every question you miss comes back until you get it right twice.
 - **Explain am:** any answer explained in English, Pidgin, Yorùbá, Hausa or Igbo.
 - **Notes to questions:** photograph a page of notes and get 5 questions from it.
-- **Challenge a friend:** a WhatsApp link with the same 10 questions. No account, nothing stored on a server.
+- **Challenge a friend:** a WhatsApp link to a set you just finished. Nothing is stored on a server.
 - **Offline:** after the first download, lessons, practice and mocks work without data.
 
 ## How the score works
@@ -93,7 +106,7 @@ Both keys are free, and **the app starts without them**, so you can look around 
 The keys are read only by the server code in `api/`. They never reach the browser. To deploy on Vercel, add the same two variables to the project settings.
 
 ```bash
-pnpm test       # score, path, plan, mock, corrections and question filters
+pnpm test       # race, score, path, plan, mock, corrections and question filters
 pnpm simulate   # the table above
 pnpm build      # type check and production build
 ```
@@ -112,13 +125,16 @@ To test offline, run `pnpm build && pnpm preview`, or use the live site: load it
 | `api/pool.ts` | builds and caches one question set per subject |
 | `api/ai.ts` | explanations and notes to questions, with fallback models and a time limit |
 | `api/_tags.ts` | question id to topic |
+| `api/_race.ts`, `api/race.ts` | picks a race's questions and keeps everybody's position |
+| `src/lib/race.ts` | robots, order of buses, what the class missed |
 | `src/lib/duel.ts` | packs a challenge into a link |
 
 ## What's next
 
 1. Compare estimates with real results from students who sat UTME 2027, and publish how far off they were.
 2. Filter Literature questions by the current set books.
-3. A class link, so a teacher can see which topics a whole class is losing.
+3. A teacher page that follows one class over a term. A race already shows what a class missed today.
+4. Move races from the cache to a database, so they cannot disappear early.
 
 ## Built with
 
