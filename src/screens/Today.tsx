@@ -10,7 +10,7 @@ export function Today() {
   const s = useSave()
   const { pools, err, retry } = usePools(s.subjects)
   if (!s.checked) {
-    go('/')
+    go('/setup')
     return null
   }
   return pools ? <Run pools={pools} /> : <Waiting err={err} retry={retry} />

@@ -53,6 +53,7 @@ export default function App() {
     : h === '/example' ? <Example />
     : h === '/snap' ? <Snap />
     : <Home />
+  if (screen.type === Home) return <Home />
   return (
     <div className={h === '/' ? 'app wide' : 'app'}>
       <header className="top">

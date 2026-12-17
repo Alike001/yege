@@ -9,7 +9,7 @@ export function MarksMap() {
   const s = useSave()
   const { pools, err, retry } = usePools(s.subjects)
   if (!s.checked) {
-    go('/')
+    go('/example')
     return null
   }
   if (!pools) return <Waiting err={err} retry={retry} />

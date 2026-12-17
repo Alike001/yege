@@ -144,7 +144,7 @@ export function Quiz({ items, topicLabel, onAnswer, onDone, top, aiExplain = tru
   )
 }
 
-function Explain({ item, picked }: { item: Item; picked: string | null }) {
+export function Explain({ item, picked }: { item: Item; picked: string | null }) {
   const [lang, setLang] = useState(get().lang)
   const [state, setState] = useState<{ text?: string; err?: string; busy?: boolean }>({})
   const q = item.q
