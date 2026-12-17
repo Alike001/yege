@@ -19,6 +19,7 @@ export type TopicEst = {
   acc: number
   stake: number // marks you are losing on this topic (out of 100 for the subject)
   gain: number // marks you win by reaching MASTERED
+  need: number // like gain, but allowing for how little we know about this topic: decides what to practise today
   right: number
   tried: number
 }
@@ -29,9 +30,12 @@ export function estimateSubject(pool: Pool, stats: Record<string, Stat> = {}): S
   const total = topics.reduce((a, t) => a + t.pct, 0) || 1
   let C = 0
   let N = 0
+  // Each topic speaks with at most 3 answers here. Otherwise drilling one topic would make us
+  // believe you are also good at topics you have never tried.
   for (const s of Object.values(stats)) {
-    C += s.c
-    N += s.n
+    const share = s.n > K ? K / s.n : 1
+    C += s.c * share
+    N += s.n * share
   }
   const pS = (C + PRIOR * KS) / (N + KS)
   let score = 0
@@ -49,6 +53,8 @@ export function estimateSubject(pool: Pool, stats: Record<string, Stat> = {}): S
       acc,
       stake: 100 * w * (1 - acc),
       gain: 100 * w * Math.max(0, MASTERED - acc),
+      // How low your accuracy could plausibly be. Little evidence means a wide margin, so we check that topic sooner.
+      need: 100 * w * Math.max(0, MASTERED - (acc - Math.sqrt((acc * (1 - acc)) / (st.n + K)))),
       right: st.r ?? st.c,
       tried: st.t ?? st.n,
     }
@@ -148,25 +154,30 @@ export function checkSet(pools: Pool[], per = 3): Item[] {
   return items
 }
 
-/** "Today's 15 minutes": 10 questions from the topics costing you the most marks. */
+/**
+ * "Today's 15 minutes": 10 questions, each given to the topic where it is worth the most marks right now.
+ * Ranked by marks still to win, so a topic you have nearly mastered makes room for one we know less about.
+ */
 export function todaySet(pools: Pool[], subjects: SubjectEst[], seen: Record<string, number>, n = 10): { items: Item[]; focus: TopicEst[] } {
-  const ranked = subjects.flatMap((s) => s.topics).sort((a, b) => b.stake - a.stake)
   const focus: TopicEst[] = []
   const items: Item[] = []
-  const used = new Set<string>()
-  // New questions first. Only when the big topics have run out do old ones come back.
-  for (const again of [false, true]) {
-    for (const t of ranked) {
-      if (items.length >= n) break
-      const pool = pools.find((p) => p.subject === t.subject)!
-      const qs = pool.questions.filter(
-        (q) => q.topic === t.name && !used.has(q.id) && !!seen[q.id] === again && (navigator.onLine || !q.image),
-      )
-      const pick = shuffle(qs).slice(0, Math.min(4, n - items.length))
-      if (!pick.length) continue
-      if (!focus.includes(t)) focus.push(t)
-      pick.forEach((q) => (used.add(q.id), items.push({ subject: t.subject, q })))
-    }
+  // New questions first. Only when a topic has run out do its old ones come back, the longest unseen first.
+  const stock = subjects
+    .flatMap((s) => s.topics)
+    .map((t) => {
+      const qs = shuffle(pools.find((p) => p.subject === t.subject)!.questions.filter((q) => q.topic === t.name && (navigator.onLine || !q.image)))
+      return { t, had: t.tried, qs: qs.sort((a, b) => (seen[a.id] ?? 0) - (seen[b.id] ?? 0)) }
+    })
+  // The tenth question on a topic teaches less than the first, so need is shared over the practice it has already had.
+  const worth = (x: { t: TopicEst; had: number }) => x.t.need / (x.had + K)
+  while (items.length < n) {
+    const left = stock.filter((x) => x.qs.length)
+    if (!left.length) break
+    const fresh = left.filter((x) => !seen[x.qs[0].id])
+    const best = (fresh.length ? fresh : left).reduce((a, x) => (worth(x) > worth(a) ? x : a))
+    items.push({ subject: best.t.subject, q: best.qs.shift()! })
+    best.had++
+    if (!focus.includes(best.t)) focus.push(best.t)
   }
   return { items: shuffle(items), focus }
 }
