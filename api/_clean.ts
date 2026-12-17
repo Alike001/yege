@@ -35,13 +35,7 @@ const TYPOS: Record<string, [string, string]> = {
   '208205f1-26d9-4491-8a86-fb89386f6307': ['nsecurity has', 'Insecurity has'],
 }
 
-// Past questions whose printed options do not contain the right answer, found by working them out.
-export const BROKEN = new Set([
-  'c4da2db6-5f0a-4a3c-9f81-828ae187d6fd', // 81^(3/4) - 27^(1/3) is 24, which is not an option
-])
-
 export function normalize(q: RawQ): Q | null {
-  if (BROKEN.has(q.id)) return null
   const options = Object.entries(q.options || {})
     .filter(([, v]) => v != null && String(v).trim() !== '')
     .map(([k, v]) => [k.toUpperCase(), String(v)] as [string, string])

@@ -4,6 +4,7 @@
 
 import { getCache } from '@vercel/functions'
 import { TAGS } from './_tags.js'
+import { broken } from './_broken.js'
 import { normalize, type Q, type RawQ } from './_clean.js'
 
 const ALOC = 'https://dev.aloc.com.ng/api/v1'
@@ -21,7 +22,7 @@ const TTL = 60 * 60 * 48 // seconds
 
 /** Cleaned, then filed under a topic (ours when ALOC sends none). */
 const clean = (rq: RawQ): Q | null => {
-  const q = normalize(rq)
+  const q = broken(rq.id) ? null : normalize(rq)
   return q && { ...q, topic: q.topic === 'general' ? TAGS[q.id] || 'general' : q.topic }
 }
 
@@ -64,7 +65,11 @@ export async function GET(request: Request) {
 
   const slot = `pool:${subject}:${VERSION[subject] || 1}`.replace(/:1$/, '')
   const hit = (await cache.get(slot)) as string | null
-  if (hit) return raw(hit)
+  if (hit) {
+    // The saved set may be older than our list of broken questions.
+    const p = JSON.parse(hit)
+    return raw(JSON.stringify({ ...p, questions: p.questions.filter((q: Q) => !broken(q.id)) }))
+  }
 
   const key = process.env.ALOC_API_KEY
   try {

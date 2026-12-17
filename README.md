@@ -81,6 +81,7 @@ So the gain over well-mixed random practice is small, and largest for students w
 - "Ahead of 58 of every 100 candidates" is also an estimate. It uses UTME 2025 totals and assumes scores are spread evenly inside each published band ([`src/lib/crowd.ts`](src/lib/crowd.ts)).
 - ALOC's free plan does not tag every question by topic, so Gemini tagged 935 of them. On a check of 276 questions that ALOC had tagged itself, the two agreed on 232 (84%; English was lowest at 71%). The tags only choose which questions you practise. The topic shares are ALOC's own.
 - Explanations and questions made from notes are written by AI and can be wrong.
+- Some published answer keys are wrong. A second AI model answered 896 of our questions without seeing the key, and each of the 151 disagreements was then reviewed, also with AI help. 90 questions were removed: wrong key, two right answers, or a missing picture ([`api/_broken.ts`](api/_broken.ts)). Questions with diagrams have not had this check, and some mistakes will remain.
 - Past questions come from scanned papers. Yege drops ones with a missing diagram or repeated options, but some typing errors remain.
 - JAMB's novel for 2027 is *Wounds to Wings*. No past questions exist for it, so Yege leaves out questions on older novels and tells students to read the book. Literature set books also change, and those questions are not filtered yet.
 

@@ -1,3 +1,4 @@
+import { broken } from '../api/_broken.ts'
 import { cleanName, raceSet } from '../api/_race.ts'
 import { classMissed, merge } from '../src/lib/race.ts'
 import { behind, CROWD, ofHundred } from '../src/lib/crowd.ts'
@@ -198,4 +199,9 @@ test('the class result counts people who met a topic, never robots', () => {
 test('names keep Nigerian letters and lose markup', () => {
   assert.equal(cleanName('  Ṣadé <b>Ọlá</b> '), 'Ṣadé bỌláb')
   assert.equal(cleanName('x'.repeat(50)).length, 14)
+})
+
+test('questions with a wrong answer key are never served', () => {
+  assert.equal(broken('7cc8f831-22e5-4b16-b322-c59b464c2b1a'), true) // David's rebuke was to Abner, the key says Abishai
+  assert.equal(broken('a69a86a0-e2d9-4635-8c8a-f9ab06a15012'), false)
 })
