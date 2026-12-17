@@ -1,6 +1,6 @@
 // POST /api/race { id, p, n?, r?, q? }
 // One call does everything: look at a race, join it, and report answers ("1101": right, right, wrong, right).
-// Each phone sends its own run again every few seconds, so a lost write repairs itself.
+// Each phone also sends its own run again every few seconds, so anything still lost repairs itself.
 import { createHash } from 'node:crypto'
 import { getCache } from '@vercel/functions'
 import { GET as pool } from './pool.js'
@@ -12,6 +12,7 @@ export const config = { maxDuration: 30 }
 type Race = { subject: string; topics: Record<string, string>; qs: Q[] }
 type Seat = { n: string; r: string }
 const TTL = 60 * 60 * 24 * 3
+const SLOTS = 8 // seats are spread out so that a class saving at once rarely touches the same slot
 
 export async function POST(request: Request) {
   const b = await request.json().catch(() => null)
@@ -19,7 +20,10 @@ export async function POST(request: Request) {
   if (!CODE.test(id)) return json({ error: 'bad code' }, 400)
   const cache = getCache({ namespace: 'yege-race' })
 
-  let [race, seats] = (await Promise.all([cache.get(`q:${id}`), cache.get(`s:${id}`)])) as [Race | null, Record<string, Seat> | null]
+  const slots = Array.from({ length: SLOTS }, (_, i) => `s${i}:${id}`)
+  const [found, ...parts] = await Promise.all([cache.get(`q:${id}`), ...slots.map((k) => cache.get(k))])
+  let race = found as Race | null
+  const seats = Object.assign({}, ...parts) as Record<string, Seat>
   if (!race) {
     const subject = subjectOf(id)
     const r = await pool(new Request(`https://yege/api/pool?subject=${subject}`))
@@ -29,7 +33,6 @@ export async function POST(request: Request) {
     race = { subject, qs, topics: Object.fromEntries(p.topics.map((t: { name: string; label: string }) => [t.name, t.label])) }
     await cache.set(`q:${id}`, race, { ttl: TTL })
   }
-  seats ??= {}
 
   // The phone's own id stays secret; others only see a short fingerprint of it.
   const me = /^[a-z0-9]{12,40}$/.test(String(b.p)) ? createHash('sha256').update(id + b.p).digest('hex').slice(0, 8) : ''
@@ -41,7 +44,14 @@ export async function POST(request: Request) {
     const r = old && old.r.length > sent.length ? old.r : sent // answers are never taken back
     if (!old || old.r !== r || old.n !== n) {
       seats[me] = { n, r }
-      await cache.set(`s:${id}`, seats, { ttl: TTL })
+      const slot = slots[parseInt(me.slice(0, 2), 16) % SLOTS]
+      // Two phones saving together can overwrite each other, so look again and save again until it has stuck.
+      for (let i = 0; i < 4; i++) {
+        const now = ((await cache.get(slot)) ?? {}) as Record<string, Seat>
+        if (now[me]?.r === r && now[me].n === n) break
+        await cache.set(slot, { ...now, [me]: { n, r } }, { ttl: TTL })
+        await new Promise((z) => setTimeout(z, 60 + Math.random() * 140))
+      }
     }
   }
   return json({
