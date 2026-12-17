@@ -19,11 +19,11 @@ export function ShareSlip({ total, target, path }: { total: number; target: numb
   const canShare = !!file && !!navigator.canShare?.({ files: [file] })
   if (!file) return <button className="btn ghost" onClick={make}>Make my result picture</button>
   return (
-    <div className="box center">
-      <img src={url} alt={`Result slip: ${total} over 400, path to ${target}`} style={{ width: '100%', maxWidth: 300, display: 'block', margin: '0 auto 12px' }} />
-      {canShare && <button className="btn red" onClick={() => navigator.share({ files: [file], text }).catch(() => {})}>Share</button>}
-      <a className={canShare ? 'link' : 'btn'} href={url} download="yege-result.png">Save picture</a>
-      {!canShare && <p className="small muted" style={{ margin: '10px 0 0' }}>Then post it on your WhatsApp status or X.</p>}
+    <div className="slip">
+      <img src={url} alt={`Result slip: ${total} over 400, path to ${target}`} />
+      {canShare && <button className="btn whats" onClick={() => navigator.share({ files: [file], text }).catch(() => {})}>Share</button>}
+      <a className={canShare ? 'quiet' : 'btn ghost'} href={url} download="yege-result.png">Save picture</a>
+      {!canShare && <p className="fine">Then post it on your WhatsApp status or X.</p>}
     </div>
   )
 }

@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { Home } from './screens/Home'
 import { Setup } from './screens/Setup'
 import { Check } from './screens/Check'
-import { MarksMap } from './screens/Map'
+import { MyRoad } from './screens/Map'
+import { Practise } from './screens/Practise'
+import { Learn } from './screens/Learn'
+import { Nav } from './ui/Nav'
 import { Today } from './screens/Today'
 import { Snap } from './screens/Snap'
 import { Example } from './screens/Example'
-import { daysToExam } from './lib/exam'
 import { WhatJambAsks } from './screens/Asks'
 import { Mock } from './screens/Mock'
 import { Fix } from './screens/Fix'
@@ -43,9 +45,11 @@ export default function App() {
     }
   }, [])
   const screen = h.startsWith('/d/') ? <Duel code={h.slice(3)} />
-    : h === '/setup' ? <Setup />
+    : h.startsWith('/setup') ? <Setup next={h.slice(7)} />
+    : h === '/practise' ? <Practise />
+    : h.startsWith('/learn/') ? <Learn key={h} subject={h.split('/')[2]} topic={h.split('/')[3] ?? ''} />
     : h === '/check' ? <Check />
-    : h === '/map' ? <MarksMap />
+    : h === '/map' ? <MyRoad />
     : h === '/today' ? <Today />
     : h.startsWith('/asks') ? <WhatJambAsks subject={h.slice(6)} />
     : h === '/mock' ? <Mock />
@@ -53,18 +57,15 @@ export default function App() {
     : h === '/example' ? <Example />
     : h === '/snap' ? <Snap />
     : <Home />
-  if (screen.type === Home) return <Home />
   return (
-    <div className={h === '/' ? 'app wide' : 'app'}>
-      <header className="top">
-        <a className="brand" href="#/">Yege</a>
-        <span className="small muted">{!online ? 'Offline, still working' : daysToExam() ? `${daysToExam()} days to UTME` : 'UTME is on'}</span>
-      </header>
-      <main>{screen}</main>
-      <footer className="foot">
-        Data used on questions today: {kb(bytes)}. Questions: <a href="https://aloc.com.ng" target="_blank" rel="noreferrer">ALOC Station</a>.
-        Yege is not affiliated with JAMB.
+    <>
+      <Nav at={h} />
+      {!online && <p className="offline" role="status">You are offline. Everything you have already downloaded still works.</p>}
+      <main key={h}>{screen}</main>
+      <footer className="wrap foot">
+        Yege means “to pass” in Yorùbá. Not affiliated with JAMB. Questions by <a href="https://aloc.com.ng" target="_blank" rel="noreferrer">ALOC Station</a>.
+        Data used on questions today: {kb(bytes)}.
       </footer>
-    </div>
+    </>
   )
 }

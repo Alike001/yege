@@ -4,12 +4,13 @@ import { EXAMPLE_POOLS } from '../lib/example'
 import { daysToExam } from '../lib/exam'
 import type { Item } from '../lib/engine'
 import { SUBJECTS } from '../lib/subjects'
-import { Nav } from '../ui/Nav'
-import { Road } from '../ui/Road'
+import { Crowd, CrowdNote } from '../ui/Crowd'
+import { Tour } from '../ui/Tour'
+import { Count } from '../ui/bits'
+import { ofHundred } from '../lib/crowd'
+import { TOLU_START, TOLU_STOPS, toluAt } from '../lib/tolu'
 import { Explain } from '../ui/Quiz'
-import '../home.css'
 
-const SUN = 'https://thesun.ng/poor-performance-familiar-hiccups-overshadow-2026-utme/'
 const MATHS = EXAMPLE_POOLS[1].topics.slice(0, 6)
 const SAMPLE: Item = {
   subject: 'mathematics',
@@ -22,16 +23,14 @@ export function Home() {
   const start = s.checked ? '#/map' : '#/setup'
   const BOARD: [string, string, string, string][] = [
     ['Find my marks', 'Answer 12 past questions, get your likely score', '6 min', '#/setup'],
-    ['Practise', '10 questions on the topics worth most to you', '15 min', '#/today'],
-    ['Mock exam', '4 subjects against the clock, marked over 400', '27 min or 2 hrs', '#/mock'],
-    ['Topics', 'What JAMB asks most, in 12 subjects', '1 min', '#/asks'],
+    ['Practise', '10 questions on the topics worth most to you', '15 min', '#/practise'],
+    ['Mock exam', 'A real exam hall: 4 subjects, a clock, and the same keys JAMB uses', '27 min or 2 hrs', '#/mock'],
+    ['Topics', 'What JAMB asks most in 12 subjects, with 2-minute lessons', '2 min', '#/asks'],
     ['Corrections', 'Questions you missed, until you get them right', '5 min', '#/fix'],
     ['My notes', 'Snap a page of notes, get 5 questions from it', '3 min', '#/snap'],
   ]
   return (
-    <div className="y">
-      <Nav at="/" />
-      <main>
+    <>
         <section className="hero">
           <div className="wrap hero-top">
             <h1>Know your JAMB score. Then raise it.</h1>
@@ -44,7 +43,7 @@ export function Home() {
               <p className="fine">Free, no sign-up, works offline.</p>
             </div>
           </div>
-          <Road />
+          <Tour />
         </section>
 
         <Try />
@@ -62,16 +61,7 @@ export function Home() {
         </section>
 
         <section className="wrap why">
-          <div>
-            <h2>Half of candidates stop just before 200</h2>
-            <p>In UTME 2026, 52 of every 100 candidates scored between 160 and 199. Only 22 reached 200.</p>
-            <div className="crowd" role="img" aria-label="26 of 100 scored below 160, 52 scored 160 to 199, 22 scored 200 or more">
-              <span style={{ flex: 26 }}><b>26</b>below 160</span>
-              <span className="near" style={{ flex: 52 }}><b>52</b>160 to 199</span>
-              <span className="past" style={{ flex: 22 }}><b>22</b>200+</span>
-            </div>
-            <p className="fine">1.9 million results. Figures from <a href={SUN} target="_blank" rel="noreferrer">The Sun, April 2026</a>.</p>
-          </div>
+          <Race />
           <div>
             <h2>Some topics carry more marks</h2>
             <p>Out of every 100 JAMB Maths questions, 33 are Algebra and 3 are Trigonometry. Yege sends you to the big ones first.</p>
@@ -111,9 +101,7 @@ export function Home() {
             <a className="cta dark" href={start}>{s.checked ? 'Back to my road' : 'Find my marks'}</a>
           </div>
         </section>
-      </main>
-      <footer className="wrap foot2">Yege means “to pass” in Yorùbá. Not affiliated with JAMB. Questions by <a href="https://aloc.com.ng" target="_blank" rel="noreferrer">ALOC Station</a>.</footer>
-    </div>
+    </>
   )
 }
 
@@ -148,5 +136,24 @@ function Try() {
         </ul>
       </div>
     </section>
+  )
+}
+
+/** Where a score stands among 100 candidates, before and after. */
+function Race() {
+  const end = toluAt(TOLU_STOPS.length)
+  const [up, setUp] = useState(false)
+  const at = up ? end : TOLU_START
+  return (
+    <div>
+      <h2>At {at}, Tolu is ahead of <Count to={ofHundred(at)} /> of every 100</h2>
+      <p>In UTME 2025, 71 of every 100 candidates scored below 200. A few topics move you past a lot of people.</p>
+      <div className="chips" role="group" aria-label="Tolu’s score">
+        <button className="chip" aria-pressed={!up} onClick={() => setUp(false)}>Today, {TOLU_START}</button>
+        <button className="chip" aria-pressed={up} onClick={() => setUp(true)}>After 5 topics, {end}</button>
+      </div>
+      <Crowd from={TOLU_START} to={at} />
+      <CrowdNote />
+    </div>
   )
 }

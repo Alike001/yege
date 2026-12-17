@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { go, Waiting } from '../ui/bits'
+import { N, useFocus, Waiting } from '../ui/bits'
 import { Quiz } from '../ui/Quiz'
 import { getJSON } from '../lib/data'
 import { useSave } from '../lib/store'
@@ -62,35 +62,43 @@ export function Snap() {
   if (st.busy) return <Waiting text="Reading your notes and writing 5 questions. About 10 seconds…" />
   if (st.done)
     return (
-      <div className="center">
-        <h2>You got {st.done.filter((a) => a.correct).length} of {st.done.length}</h2>
-        <p>on your notes about {st.topic}.</p>
-        <div className="btn-col">
-          <button className="btn" onClick={() => setSt({})}>Use another page</button>
-          <button className="btn ghost" onClick={() => go(s.checked ? '/map' : '/')}>{s.checked ? 'Back to my marks' : 'Back to start'}</button>
+      <div className="slim">
+        <h1><N>{st.done.filter((a) => a.correct).length}</N> of <N>{st.done.length}</N> on your notes</h1>
+        <p>The page was about {st.topic}.</p>
+        <div className="go">
+          <button className="cta" onClick={() => setSt({})}>Use another page</button>
+          <a className="quiet" href={s.checked ? '#/map' : '#/practise'}>{s.checked ? 'Back to my road' : 'Back to Practise'}</a>
         </div>
       </div>
     )
-  if (st.items) return <Quiz items={st.items} onDone={(done) => setSt({ ...st, done })} />
+  if (st.items) return <Ask items={st.items} onDone={(done) => setSt({ ...st, done })} />
 
   return (
-    <>
-      <h1>Turn your notes into questions</h1>
-      <p>Take a clear photo of one page. You get 5 JAMB-style questions from it.</p>
-      {st.err && <div className="box" role="alert">{st.err}</div>}
-      <div className="btn-col">
-        <label className="btn filebtn">
-          Take or choose a photo
-          <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) run(f) }} />
-        </label>
-        <button className="btn ghost" onClick={() => fetch('/sample-notes.jpg').then((r) => r.blob()).then(run, () => setSt({ err: 'Could not load the sample page.' }))}>
-          No notes here? Use our sample page
-        </button>
+    <div className="wrap page split snap">
+      <div>
+        <h1>Your notes become questions</h1>
+        <p>Take a clear photo of one page. You get 5 JAMB-style questions from it in about 10 seconds.</p>
+        {st.err && <p className="alert" role="alert">{st.err}</p>}
+        <div className="go">
+          <label className="cta filebtn">
+            Take or choose a photo
+            <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) run(f) }} />
+          </label>
+        </div>
+        <p className="fine">
+          The photo goes to Google Gemini to write the questions, and Yege does not keep it. AI can make mistakes, so check against your notes.
+          These do not change your JAMB estimate.
+        </p>
       </div>
-      <p className="small muted" style={{ marginTop: 16 }}>
-        The photo is sent to Google Gemini to write the questions, and Yege does not keep it. AI can make mistakes, so check against your
-        notes. These do not change your JAMB estimate.
-      </p>
-    </>
+      <button className="sample" onClick={() => fetch('/sample-notes.jpg').then((r) => r.blob()).then(run, () => setSt({ err: 'Could not load the sample page.' }))}>
+        <img src="/sample-notes.jpg" alt="A page of handwritten notes" />
+        <span>No notes here? Use this page</span>
+      </button>
+    </div>
   )
+}
+
+function Ask(p: React.ComponentProps<typeof Quiz>) {
+  useFocus()
+  return <Quiz {...p} />
 }

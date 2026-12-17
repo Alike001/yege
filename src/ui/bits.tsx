@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { cachedPool, loadPools } from '../lib/data'
 import { useSave } from '../lib/store'
 import type { Pool } from '../lib/types'
+import { Danfo } from './Danfo'
 
 export const go = (path: string) => {
   location.hash = path
@@ -10,40 +11,34 @@ export const go = (path: string) => {
 /** A number that counts to its new value, so the score visibly moves. */
 export function Count({ to }: { to: number }) {
   const [v, setV] = useState(to)
-  const from = useRef(to)
+  const at = useRef(to)
   useEffect(() => {
-    const a = from.current
+    const a = at.current
     if (a === to) return
-    from.current = to
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setV(to)
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const t0 = performance.now()
     let raf = 0
     const step = (t: number) => {
-      const p = Math.min(1, (t - t0) / 600)
-      setV(Math.round(a + (to - a) * (1 - (1 - p) ** 3)))
+      const p = still ? 1 : Math.min(1, Math.max(0, (t - t0) / 900))
+      at.current = Math.round(a + (to - a) * (1 - (1 - p) ** 3))
+      setV(at.current)
       if (p < 1) raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)
-    return () => {
-      cancelAnimationFrame(raf)
-      setV(to)
-    }
+    return () => cancelAnimationFrame(raf)
   }, [to])
   return <>{v}</>
 }
 
-export function Ticker({ total, start }: { total: number; start: number }) {
-  const d = total - start
-  return (
-    <div className="ticker" aria-label={`Estimated score ${total} of 400`}>
-      <span className="small">Your estimate</span>
-      <b key={total} className="bump">
-        <Count to={total} />
-      </b>
-      <span className="small">/ 400</span>
-      {d !== 0 && <span className={`delta ${d > 0 ? 'up' : 'down'}`}>{d > 0 ? `up ${d}` : `down ${-d}`}</span>}
-    </div>
-  )
+/** A number inside a headline. Danfo lettering makes figures hard to tell apart, so they use the plain font. */
+export const N = ({ children }: { children: React.ReactNode }) => <span className="n">{children}</span>
+
+/** Hides the menus while the student answers, like the real exam does. */
+export function useFocus() {
+  useEffect(() => {
+    document.body.classList.add('focus')
+    return () => document.body.classList.remove('focus')
+  }, [])
 }
 
 export function usePools(subjects: string[]) {
@@ -74,15 +69,15 @@ export function usePools(subjects: string[]) {
 export function Waiting({ err, retry, text = 'Getting real JAMB questions…' }: { err?: boolean; retry?: () => void; text?: string }) {
   if (err)
     return (
-      <div className="box center" role="alert">
-        <h2>We could not get your questions</h2>
+      <div className="slim" role="alert">
+        <h1>We could not get your questions</h1>
         <p>Check your data or Wi-Fi. After the first download, Yege works offline.</p>
-        <button className="btn" onClick={retry}>Try again</button>
+        <button className="cta" onClick={retry}>Try again</button>
       </div>
     )
   return (
-    <div className="center" style={{ padding: '60px 0' }} role="status">
-      <div className="spin" />
+    <div className="waiting" role="status">
+      <div className="waiting-bus"><Danfo /></div>
       <p>{text}</p>
     </div>
   )

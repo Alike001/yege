@@ -1,19 +1,37 @@
 import { useState } from 'react'
-import { Count, go, Ticker, usePools, Waiting } from '../ui/bits'
+import { Count, N, usePools, useFocus, Waiting } from '../ui/bits'
 import { Quiz } from '../ui/Quiz'
+import { Arrive } from '../ui/Road'
 import { get, record, set, tickStreak, useSave } from '../lib/store'
-import { estimateAll, todaySet } from '../lib/engine'
+import { aimFor, estimateAll, todaySet, type Item } from '../lib/engine'
+import { passed } from '../lib/crowd'
+import { lessonFor } from '../lib/lessons'
 import { encodeDuel } from '../lib/duel'
 import type { Answer, Pool } from '../lib/types'
+import { Practise } from './Practise'
 
 export function Today() {
   const s = useSave()
   const { pools, err, retry } = usePools(s.subjects)
-  if (!s.checked) {
-    go('/setup')
-    return null
-  }
+  if (!s.checked) return <Practise />
   return pools ? <Run pools={pools} /> : <Waiting err={err} retry={retry} />
+}
+
+function Ask({ items, pools, start, onDone }: { items: Item[]; pools: Pool[]; start: number; onDone: (a: Answer[]) => void }) {
+  useFocus()
+  const s = useSave()
+  const { total } = estimateAll(pools, s.stats)
+  const d = total - start
+  return (
+    <Quiz
+      items={items}
+      top={<span className="live" aria-label={`Estimated score ${total} of 400`}><b><Count to={total} /></b>{d !== 0 && <i className={d > 0 ? 'up' : 'down'}>{d > 0 ? `+${d}` : `−${-d}`}</i>}</span>}
+      topicLabel={(sub, t) => pools.find((p) => p.subject === sub)?.topics.find((x) => x.name === t)?.label || t}
+      canReport
+      onAnswer={record}
+      onDone={onDone}
+    />
+  )
 }
 
 function Run({ pools }: { pools: Pool[] }) {
@@ -24,41 +42,43 @@ function Run({ pools }: { pools: Pool[] }) {
   })
   const [done, setDone] = useState<Answer[] | null>(null)
   const { total } = estimateAll(pools, s.stats)
-
   if (!done)
     return (
-      <Quiz
-        items={items}
-        top={<Ticker total={total} start={start} />}
-        topicLabel={(sub, t) => pools.find((p) => p.subject === sub)?.topics.find((x) => x.name === t)?.label || t}
-        canReport
-        onAnswer={record}
-        onDone={(a) => {
-          set((x) => ({ history: [...x.history, { at: Date.now(), total: estimateAll(pools, x.stats).total }] }))
-          tickStreak()
-          setDone(a)
-          window.scrollTo({ top: 0 })
-        }}
-      />
+      <Ask items={items} pools={pools} start={start} onDone={(a) => {
+        set((x) => ({ history: [...x.history, { at: Date.now(), total: estimateAll(pools, x.stats).total }] }))
+        tickStreak()
+        setDone(a)
+        window.scrollTo({ top: 0 })
+      }} />
     )
-
   const right = done.filter((a) => a.correct).length
   const d = total - start
+  const missed = focus.filter((f) => done.some((a) => a.topic === f.name && a.subject === f.subject && !a.correct)).slice(0, 4)
   return (
-    <div className="center">
-      <h2>You got {right} of {done.length}</h2>
-      <div className="score" style={{ margin: '10px 0 14px' }}><Count to={total} /> <small>/ 400</small></div>
-      <p>
-        {d > 0 ? <>Your estimate went <b className="ok">up {d}</b> today.</>
-          : d < 0 ? <>Your estimate went down {-d}. That is useful: now we know exactly what to fix.</>
-          : <>Your estimate held steady.</>}
-      </p>
-      <p className="small muted">You worked on {focus.map((f) => f.label).join(', ')}.</p>
-      <Share answers={done} />
-      <div className="btn-col">
-        <button className="btn ghost" onClick={() => go('/map')}>Back to my marks</button>
-      </div>
-    </div>
+    <>
+      <Arrive score={total} board={`JAMB ${aimFor(total, s.target)}`}>
+        <h1><N>{right}</N> of <N>{done.length}</N> today</h1>
+        <p>
+          {d > 0 ? <>Your estimate went <b>up {d}</b>. That passes about {passed(start, total)} candidates.</>
+            : d < 0 ? <>Your estimate went down {-d}. That is useful: now you know exactly what to fix.</>
+            : <>Your estimate held steady at {total}.</>}
+        </p>
+        <div className="go"><a className="cta" href="#/map">Back to my road</a><a className="quiet" href="#/fix">Do my corrections</a></div>
+      </Arrive>
+      <section className="wrap split">
+        <Share answers={done} />
+        {missed.length > 0 && (
+          <div>
+            <h2>You missed these</h2>
+            <ul className="lines plain">
+              {missed.map((f) => (
+                <li key={f.subject + f.name}><a href={`#/learn/${f.subject}/${f.name}`}><b>{f.label}</b><em>{lessonFor(f.subject, f.name) ? 'Learn it, 2 min' : '5 more questions'}</em></a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    </>
   )
 }
 
@@ -68,13 +88,13 @@ export function Share({ answers }: { answers: Answer[] }) {
   const link = `${location.origin}/#/d/${encodeDuel({ name, correct: right, refs: answers.map((a) => ({ subject: a.subject, id: a.id })) })}`
   const text = `I got ${right} of ${answers.length} on these real JAMB questions. Can you beat me? ${link}`
   return (
-    <div className="box" style={{ textAlign: 'left' }}>
-      <h3>Challenge a friend</h3>
-      <p className="small">They answer the same {answers.length} questions. No app to install.</p>
-      <label className="small" htmlFor="nm">Your first name</label>
+    <div>
+      <h2>Challenge a friend</h2>
+      <p>They answer the same {answers.length} questions. No app to install.</p>
+      <label htmlFor="nm">Your first name</label>
       <input id="nm" className="field" value={name} maxLength={20} autoComplete="given-name"
         onChange={(e) => { setName(e.target.value); set({ name: e.target.value }) }} />
-      <a className="btn red" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">Send on WhatsApp</a>
+      <a className="btn whats" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">Send on WhatsApp</a>
     </div>
   )
 }

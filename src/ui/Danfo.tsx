@@ -1,7 +1,9 @@
+import { Count } from './bits'
 // A high-roof Volkswagen LT danfo, drawn from photographs. The board shows the target, the body shows the score.
-export function Danfo({ score, board, roll = 0 }: { score: number; board: string; roll?: number }) {
+export function Danfo({ score, board, roll = 0 }: { score?: number | string; board?: string; roll?: number }) {
+  const named = score != null ? { role: 'img', 'aria-label': `Danfo bus showing ${score}${board ? `, going to ${board}` : ''}` } : { 'aria-hidden': true }
   return (
-    <svg viewBox="0 0 400 200" className="danfo" role="img" aria-label={`Danfo bus showing ${score}, going to ${board}`}>
+    <svg viewBox="0 0 400 200" className="danfo" {...named}>
       <ellipse cx="200" cy="190" rx="186" ry="7" fill="#000" opacity=".28" />
       {/* body */}
       <path d="M30 14 Q32 6 42 5 L292 3 Q304 3 309 12 L327 46 L356 94 Q381 103 385 118 L388 152 Q388 163 378 163 L337 163 A33 33 0 0 0 273 163 L126 163 A33 33 0 0 0 62 163 L24 163 Q13 163 13 152 L14 54 Z" fill="#FBB80F" />
@@ -26,7 +28,7 @@ export function Danfo({ score, board, roll = 0 }: { score: number; board: string
       <text x="223" y="35" textAnchor="middle" fill="#FBB80F" className="nz" fontSize="20">{board}</text>
       <text x="36" y="39" fill="#17181A" className="dz" fontSize="31">Yege</text>
       {/* the score, painted on the side */}
-      <text x="182" y="144" textAnchor="middle" fill="#17181A" className="nz" fontSize="40">{score}</text>
+      <text x="182" y="144" textAnchor="middle" fill="#17181A" className="nz" fontSize="40">{typeof score === 'number' ? <Count to={score} /> : score}</text>
       {[94, 305].map((x) => (
         <g key={x} transform={`translate(${x} 163)`}>
           <circle r="26" fill="#17181A" />

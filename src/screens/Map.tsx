@@ -2,79 +2,78 @@ import { go, usePools, Waiting } from '../ui/bits'
 import { reset, set, useSave } from '../lib/store'
 import { aimFor, estimateAll, pathTo } from '../lib/engine'
 import { ShareSlip } from '../ui/ShareSlip'
-import { Result } from '../ui/Result'
+import { RoadView } from '../ui/RoadView'
+import { Road } from '../ui/Road'
 import { LANGS } from '../lib/subjects'
 
-export function MarksMap() {
+export function MyRoad() {
   const s = useSave()
   const { pools, err, retry } = usePools(s.subjects)
-  if (!s.checked) {
-    go('/example')
-    return null
-  }
+  if (!s.checked) return <NotYet />
   if (!pools) return <Waiting err={err} retry={retry} />
   const { subjects, total } = estimateAll(pools, s.stats)
   const answered = subjects.reduce((a, x) => a + x.answered, 0)
-  const fixes = pools.reduce((a, p) => a + p.questions.filter((q) => s.wrong[q.id]).length, 0)
   const target = aimFor(total, s.target)
   const { path } = pathTo(target, subjects, total)
   const first = s.history[0]?.total ?? total
   return (
     <>
-      <div className="center">
-        <p className="muted" style={{ marginBottom: 8 }}>Your likely JAMB score</p>
-        <div className="score">{total} <small>/ 400</small></div>
-        <p className="small muted" style={{ marginTop: 14 }}>
-          Estimate from {answered} answers
-          {total !== first && <>. You started at {first}</>}
-          {s.streak.days > 1 && <>. {s.streak.days} days in a row</>}.
-        </p>
-      </div>
+      <RoadView pools={pools} stats={s.stats} target={s.target} onTarget={(target) => set({ target })}
+        intro={<>Your likely JAMB score is <b>{total} of 400</b>, from {answered} answers{total !== first && <>. You started at {first}</>}{s.streak.days > 1 && <>. {s.streak.days} days in a row</>}.</>}>
+        <a className="cta" href="#/today">Practise 10 questions</a>
+        <a className="quiet" href="#/mock">Sit a mock</a>
+      </RoadView>
 
-      <button className="btn" onClick={() => go('/today')}>
-        Start today’s 15 minutes
-      </button>
-
-      <div className="pair" style={{ marginTop: 14 }}>
-        <button className="btn ghost" onClick={() => go('/mock')}>Mock exam</button>
-        <button className="btn ghost" onClick={() => go('/fix')}>Corrections{fixes > 0 && <span className="count">{fixes}</span>}</button>
-      </div>
-
-      <Result pools={pools} stats={s.stats} target={s.target} onTarget={(target) => set({ target })} />
-
-      <h2 style={{ marginTop: 26 }}>More</h2>
-      <div className="btn-col">
-        <ShareSlip key={`${total}-${target}`} total={total} target={target} path={path} />
-        <button className="btn ghost" onClick={() => go('/snap')}>Turn my notes into questions</button>
-        <button className="btn ghost" onClick={() => go(`/asks/${s.subjects[1]}`)}>What JAMB really asks</button>
-      </div>
-
-      <details className="subj" style={{ marginTop: 22 }}>
-        <summary><span>How is this worked out?</span></summary>
-        <div className="inner small">
-          <p>
-            Marks you are losing on a topic = how often JAMB asks it × how often you miss it. Topic shares come from{' '}
-            {pools.reduce((a, p) => a + p.totalQuestions, 0).toLocaleString()} real past questions in your 4 subjects. No AI is
-            used for your score. Recent answers count more than old ones, and repeating a question within 3 days does not
-            count. It is an estimate, not a JAMB result.
-          </p>
+      <section className="wrap split foot-row">
+        <div>
+          <h2>Show your people</h2>
+          <p>A picture of your score and your stops, for your WhatsApp status.</p>
+          <ShareSlip key={`${total}-${target}`} total={total} target={target} path={path} />
         </div>
-      </details>
-      <details className="subj">
-        <summary><span>Settings</span></summary>
-        <div className="inner">
-          <p className="small" style={{ marginBottom: 6 }}>Explain answers to me in</p>
-          <div className="chips">
-            {LANGS.map((l) => (
-              <button key={l.id} className="chip sm" aria-pressed={s.lang === l.id} onClick={() => set({ lang: l.id })}>{l.label}</button>
-            ))}
-          </div>
-          <div><button className="link" onClick={() => go('/setup')}>Change my subjects</button></div>
-          <button className="link" onClick={() => { if (confirm('Delete your answers and start again?')) { reset(); go('/') } }}>
-            Start again from zero
-          </button>
+        <div>
+          <details className="fold">
+            <summary>How is my score worked out?</summary>
+            <p>
+              Marks you are losing on a topic = how often JAMB asks it × how often you miss it. Topic shares come from{' '}
+              {pools.reduce((a, p) => a + p.totalQuestions, 0).toLocaleString()} past questions in your 4 subjects. No AI is used for your score.
+              Recent answers count more than old ones, and repeating a question within 3 days does not count. It is an estimate, not a JAMB result.
+            </p>
+          </details>
+          <details className="fold">
+            <summary>Settings</summary>
+            <p>Explain answers to me in</p>
+            <div className="chips">
+              {LANGS.map((l) => (
+                <button key={l.id} className="chip" aria-pressed={s.lang === l.id} onClick={() => set({ lang: l.id })}>{l.label}</button>
+              ))}
+            </div>
+            <div className="go">
+              <a className="quiet" href="#/setup">Change my subjects</a>
+              <button className="quiet" onClick={() => { if (confirm('Delete your answers and start again?')) { reset(); go('/') } }}>Start again from zero</button>
+            </div>
+          </details>
         </div>
-      </details>
+      </section>
     </>
+  )
+}
+
+/** Nobody is thrown out: a new visitor sees what this page will be, and the one thing to do. */
+function NotYet() {
+  const s = useSave()
+  return (
+    <section className="hero fill">
+      <div className="wrap hero-top">
+        <h1>Your bus has not left yet</h1>
+        <div>
+          <p>Answer 12 past questions. Your score goes on the bus, and your weak topics become the stops.</p>
+          <div className="go">
+            <a className="cta" href={s.subjects.length ? '#/check' : '#/setup'}>Find my marks</a>
+            <a className="quiet" href="#/example">See Tolu’s road</a>
+          </div>
+        </div>
+      </div>
+      <Road stops={[]} at={0} onAt={() => {}} score="?" board="JAMB" />
+    </section>
   )
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Html, plain } from './Html'
 import { Calc } from './Calc'
+import { Danfo } from './Danfo'
 import { label as subjLabel, LANGS } from '../lib/subjects'
 import { get, reject, set } from '../lib/store'
 import { getJSON } from '../lib/data'
@@ -58,89 +59,81 @@ export function Quiz({ items, topicLabel, onAnswer, onDone, top, aiExplain = tru
   }, [pick, next, q])
 
   const tl = topicLabel?.(it.subject, q.topic) || q.topic.replace(/-/g, ' ')
+  const pct = ((i + (done ? 1 : 0)) / items.length) * 100
   return (
-    <div>
-      {top}
-      <div className="qmeta">
-        <span>
-          Question <b>{i + 1}</b> of {items.length}
-        </span>
-        <span>
-          {subjLabel(it.subject)} · {tl}
-          {q.year > 1990 ? ` · JAMB ${q.year}` : ''}
-        </span>
-      </div>
-      <div className="progress" aria-hidden>
-        <i style={{ width: `${((i + (done ? 1 : 0)) / items.length) * 100}%` }} />
-      </div>
-
-      <div className="page">
-        {q.passage && (
-          <details className="passage" open>
-            <summary>Read the passage</summary>
-            <Html html={q.passage} />
-          </details>
-        )}
-        {q.lead && <div className="lead">{plain(q.lead)}</div>}
-        <Html className="qtext" html={q.text} />
-        {q.image && <img src={q.image} alt="Diagram for this question" loading="lazy" />}
-
-        <ul className="opts" role="list">
-          {q.options.map(([k, v]) => {
-            const cls = ['opt']
-            if (done) {
-              if (k === q.answer) cls.push('right')
-              else if (k === done.picked) cls.push('wrong', 'picked')
-            }
-            return (
-              <li key={k}>
-                <button className={cls.join(' ')} disabled={!!done} onClick={() => pick(k)} aria-label={`Option ${k}: ${plain(v)}`}>
-                  <span className="bub">{k}</span>
-                  <Html as="span" html={v} />
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-
-        {done && (
-          <>
-            <div className="verdict" role="status">
-              {done.correct ? (
-                <>
-                  <span className="tick">✓</span> Correct
-                </>
-              ) : (
-                <>
-                  <span className="tick">✗</span> Not quite. The answer is {q.answer}.
-                </>
-              )}
-            </div>
-            {q.why ? <div className="explain">{q.why}</div> : aiExplain && <Explain key={q.id} item={it} picked={done.picked} />}
-            {canReport && (bad.has(q.id) ? (
-              <p className="small" style={{ margin: '10px 0 0' }}>Removed. It will not count and you will not see it again.</p>
-            ) : (
-              <button className="link small" onClick={() => { reject(q.id); setBad(new Set(bad).add(q.id)) }}>Bad question? Remove it</button>
-            ))}
-          </>
-        )}
-      </div>
-
-      <div className="btn-col">
-        <button className="btn" disabled={!done} onClick={next}>
-          {i + 1 < items.length ? 'Next question' : 'See my result'}
-        </button>
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <button className="link" onClick={() => setCalc(!calc)}>
-            {calc ? 'Hide calculator' : 'Calculator'}
-          </button>
-          <span className="kbd">
-            Keys like the real CBT: <kbd>A</kbd>–<kbd>D</kbd> choose, <kbd>N</kbd> next
-          </span>
+    <div className="quiz">
+      <div className="trip" style={{ '--at': `${pct}%` } as React.CSSProperties}>
+        <div className="trip-road" aria-hidden>
+          {items.map((x, k) => <i key={x.q.id} className={answers[k] ? (answers[k].correct ? 'ok' : 'no') : ''} />)}
+          <span><Danfo /></span>
         </div>
-        {calc && <Calc />}
+        {top}
+      </div>
+      <div className="quiz-in">
+        <div className="question">
+          <p className="qmeta">
+            <b>{i + 1} of {items.length}</b> {subjLabel(it.subject)}, {tl}
+            {q.year > 1990 ? `, JAMB ${q.year}` : ''}
+          </p>
+          <Question q={q} />
+        </div>
+        <div className="answer">
+          <ul className="opts" role="list">
+            {q.options.map(([k, v]) => {
+              const cls = ['opt']
+              if (done) {
+                if (k === q.answer) cls.push('right')
+                else if (k === done.picked) cls.push('wrong')
+              }
+              return (
+                <li key={k}>
+                  <button className={cls.join(' ')} disabled={!!done} onClick={() => pick(k)} aria-label={`Option ${k}: ${plain(v)}`}>
+                    <span className="bub">{k}</span>
+                    <Html as="span" html={v} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          {done && (
+            <>
+              <p className={`verdict ${done.correct ? 'ok' : 'no'}`} role="status">{done.correct ? 'Correct.' : `Not quite. The answer is ${q.answer}.`}</p>
+              {q.why ? <p className="explain">{q.why}</p> : aiExplain && <Explain key={q.id} item={it} picked={done.picked} />}
+            </>
+          )}
+          <div className="onward">
+            <button className="cta" disabled={!done} onClick={next}>
+              {!done ? 'Choose an answer' : i + 1 < items.length ? 'Next question' : 'See my result'}
+            </button>
+          </div>
+          <div className="tools">
+            <button className="quiet" onClick={() => setCalc(!calc)}>{calc ? 'Hide calculator' : 'Calculator'}</button>
+            {done && canReport && (bad.has(q.id)
+              ? <span>Removed. It will not count.</span>
+              : <button className="quiet" onClick={() => { reject(q.id); setBad(new Set(bad).add(q.id)) }}>Bad question? Remove it</button>)}
+            <span className="kbd"><kbd>A</kbd> to <kbd>D</kbd> choose, <kbd>N</kbd> next</span>
+          </div>
+          {calc && <Calc />}
+        </div>
       </div>
     </div>
+  )
+}
+
+/** Passage, instruction, question and diagram. Shared with the mock exam. */
+export function Question({ q }: { q: Item['q'] }) {
+  return (
+    <>
+      {q.passage && (
+        <details className="passage" open>
+          <summary>The passage</summary>
+          <Html html={q.passage} />
+        </details>
+      )}
+      {q.lead && <p className="lead">{plain(q.lead)}</p>}
+      <Html className="qtext" html={q.text} />
+      {q.image && <img src={q.image} alt="Diagram for this question" />}
+    </>
   )
 }
 
@@ -164,24 +157,20 @@ export function Explain({ item, picked }: { item: Item; picked: string | null })
       localStorage.setItem(`yege:x:${q.id}:${l}`, r.text)
       if (want.current === l) setState({ text: r.text })
     } catch {
-      if (want.current === l) setState({ err: 'The teacher is busy right now. Try again in a moment.' })
+      if (want.current === l) setState({ err: 'That did not load. Try again in a moment.' })
     }
   }
   if (!state.text && !state.busy && !state.err)
     return (
-      <div style={{ marginTop: 10 }}>
-        <button className="btn ghost" onClick={() => run()}>
-          Explain am <span className="sub">in {LANGS.find((x) => x.id === lang)?.label}</span>
-        </button>
-      </div>
+      <button className="btn ghost" onClick={() => run()}>Explain am in {LANGS.find((x) => x.id === lang)?.label}</button>
     )
   return (
     <div>
-      <div className="chips" style={{ margin: '10px 0 4px' }} role="group" aria-label="Explanation language">
+      <div className="chips" role="group" aria-label="Explanation language">
         {LANGS.map((l) => (
           <button
             key={l.id}
-            className="chip sm"
+            className="chip"
             aria-pressed={l.id === lang}
             onClick={() => {
               setLang(l.id)
@@ -193,9 +182,9 @@ export function Explain({ item, picked }: { item: Item; picked: string | null })
           </button>
         ))}
       </div>
-      {state.busy && <div className="explain muted">Teacher is writing…</div>}
-      {state.err && <div className="explain">{state.err}</div>}
-      {state.text && <div className="explain">{state.text}</div>}
+      {state.busy && <p className="explain">Writing it now…</p>}
+      {state.err && <p className="explain">{state.err}</p>}
+      {state.text && <p className="explain">{state.text}</p>}
     </div>
   )
 }

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { go, usePools, Waiting } from '../ui/bits'
-import { Html, plain } from '../ui/Html'
+import { N, usePools, useFocus, Waiting } from '../ui/bits'
+import { Html } from '../ui/Html'
+import { Question } from '../ui/Quiz'
+import { Arrive } from '../ui/Road'
+import { Crowd, CrowdNote } from '../ui/Crowd'
+import { Keys } from '../ui/Keys'
+import { ofHundred } from '../lib/crowd'
 import { Calc } from '../ui/Calc'
 import { mockSet, scaled, type Item } from '../lib/engine'
 import { record, set, tickStreak, useSave } from '../lib/store'
@@ -25,10 +30,19 @@ const saveLive = (l: Live | null) => {
 export function Mock() {
   const s = useSave()
   const { pools, err, retry } = usePools(s.subjects)
-  if (!s.subjects.length) {
-    go('/setup')
-    return null
-  }
+  if (!s.subjects.length)
+    return (
+      <div className="wrap page">
+        <div className="lead-in">
+          <h1>Sit the exam before the exam</h1>
+          <div>
+            <p>A full-screen exam hall with 4 subjects, a clock and a score over 400. First choose your subjects.</p>
+            <a className="cta" href="#/setup/mock">Choose my subjects</a>
+          </div>
+        </div>
+        <Keys />
+      </div>
+    )
   return pools ? <Desk pools={pools} /> : <Waiting err={err} retry={retry} />
 }
 
@@ -70,36 +84,42 @@ function Desk({ pools }: { pools: Pool[] }) {
   if (done) return <Marked {...done} />
   if (open && live && items.length) return <Hall live={live} items={items} change={setLive} finish={finish} />
   return (
-    <>
-      <h1>Mock exam</h1>
-      <p>Like the real thing: 4 subjects, a clock, no answers until the end, and a score over 400.</p>
-      {live && items.length > 0 && (
-        <div className="box">
-          <h3>You have a mock in progress</h3>
-          <p>{Object.keys(live.picks).length} of {items.length} answered, {Math.ceil(live.left / 60)} minutes left. The clock stopped when you left.</p>
-          <button className="btn" onClick={() => setOpen(true)}>Continue</button>
+    <div className="wrap page">
+      <div className="lead-in">
+        <h1>Sit the exam before the exam</h1>
+        <div>
+          {live && items.length > 0 ? (
+            <>
+              <p><b>You have a mock in progress.</b> {Object.keys(live.picks).length} of {items.length} answered, {Math.ceil(live.left / 60)} minutes left. The clock stopped when you left.</p>
+              <div className="go">
+                <button className="cta" onClick={() => setOpen(true)}>Go back in</button>
+                <button className="quiet" onClick={() => begin('short')}>Start a new one</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>A full-screen exam hall: your 4 subjects, a clock, no answers until the end, and a score over 400.</p>
+              <div className="go">
+                <button className="cta" onClick={() => begin('short')}>Short mock, 27 minutes</button>
+                <button className="quiet" onClick={() => begin('full')}>Full mock, 180 questions, 2 hours</button>
+              </div>
+            </>
+          )}
+          <p className="fine">If your light or battery goes, your answers and time are saved on this device. It works offline too.</p>
         </div>
-      )}
-      <div className="btn-col">
-        <button className={live ? 'btn ghost' : 'btn'} onClick={() => begin('short')}>Short mock <span className="sub">40 questions, 27 minutes</span></button>
-        <button className="btn ghost" onClick={() => begin('full')}>Full mock <span className="sub">180 questions, 2 hours</span></button>
       </div>
-      <p className="small muted" style={{ marginTop: 16 }}>If your light or battery goes, your answers and time are saved on this phone. It works offline too.</p>
+      <Keys />
       {s.mocks.length > 0 && (
-        <>
-          <h2 style={{ marginTop: 24 }}>Your mocks</h2>
-          <ul className="topics box">
+        <section className="past-mocks">
+          <h2>Your mocks</h2>
+          <ul className="lines plain">
             {[...s.mocks].reverse().slice(0, 8).map((m) => (
-              <li key={m.at}>
-                <span className="t">{new Date(m.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
-                <span className="s">{m.size} questions</span>
-                <span className="m">{m.total}<small>of 400</small></span>
-              </li>
+              <li key={m.at}><div><b>{m.total} of 400</b><span>{m.size} questions</span><em>{new Date(m.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</em></div></li>
             ))}
           </ul>
-        </>
+        </section>
       )}
-    </>
+    </div>
   )
 }
 
@@ -112,6 +132,8 @@ function marks(items: Item[], picks: Record<string, string>) {
 }
 
 function Hall({ live, items, change, finish }: { live: Live; items: Item[]; change: (l: Live) => void; finish: (l: Live) => void }) {
+  useFocus()
+  const [sure, setSure] = useState(false)
   const [calc, setCalc] = useState(false)
   const [grid, setGrid] = useState(false)
   const i = Math.min(live.at, items.length - 1)
@@ -124,10 +146,7 @@ function Hall({ live, items, change, finish }: { live: Live; items: Item[]; chan
     saveLive(l)
     change(l)
   }, [live, change])
-  const submit = useCallback(() => {
-    const blank = items.length - Object.keys(live.picks).length
-    if (confirm(blank ? `${blank} questions have no answer. Submit anyway?` : 'Submit your exam?')) finish(live)
-  }, [items.length, live, finish])
+  const blank = items.length - Object.keys(live.picks).length
 
   const tick = useRef(() => {})
   const last = useRef(0)
@@ -149,60 +168,76 @@ function Hall({ live, items, change, finish }: { live: Live; items: Item[]; chan
     const h = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const k = e.key.toUpperCase()
-      if (q.options.some(([o]) => o === k)) put({ picks: { ...live.picks, [q.id]: k } })
+      if (sure) {
+        if (k === 'R' || k === 'ESCAPE') setSure(false)
+        else if (k === 'Y') finish(live)
+      } else if (q.options.some(([o]) => o === k)) put({ picks: { ...live.picks, [q.id]: k } })
       else if (k === 'N' && i + 1 < items.length) put({ at: i + 1 })
       else if (k === 'P' && i > 0) put({ at: i - 1 })
-      else if (k === 'S') submit()
+      else if (k === 'S') setSure(true)
     }
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
-  }, [q, i, items.length, live.picks, put, submit])
+  }, [q, i, items.length, live, put, sure, finish])
 
   const mm = String(Math.floor(live.left / 60)).padStart(2, '0')
   const ss = String(live.left % 60).padStart(2, '0')
   return (
-    <>
-      <div className="ticker hall">
-        <span className="small">Time left</span>
-        <b className={live.left < 300 ? 'low' : ''}>{mm}:{ss}</b>
-        <button className="chip sm" onClick={submit}>Submit</button>
-      </div>
-      <div className="tabs" role="group" aria-label="Subject">
-        {subs.map((x) => (
-          <button key={x} className="chip sm" aria-pressed={x === subject} onClick={() => put({ at: items.findIndex((y) => y.subject === x) })}>{label(x)}</button>
-        ))}
-      </div>
-      <div className="qmeta"><span>Question <b>{i - first + 1}</b> of {mine.length}</span><button className="link small" style={{ padding: 0, minHeight: 0 }} onClick={() => setGrid(!grid)}>{grid ? 'Hide' : 'All questions'}</button></div>
-      {grid && (
-        <div className="grid" role="group" aria-label="Jump to a question">
-          {mine.map((x, k) => (
-            <button key={x.q.id} className={`${live.picks[x.q.id] ? 'on' : ''} ${first + k === i ? 'at' : ''}`} onClick={() => { put({ at: first + k }); setGrid(false) }}>{k + 1}</button>
+    <div className="hall">
+      <header>
+        <div className="hall-tabs" role="group" aria-label="Subject">
+          {subs.map((x) => (
+            <button key={x} aria-pressed={x === subject} onClick={() => put({ at: items.findIndex((y) => y.subject === x) })}>{label(x)}</button>
           ))}
         </div>
-      )}
-      <div className="page">
-        {q.passage && <details className="passage" open><summary>Read the passage</summary><Html html={q.passage} /></details>}
-        {q.lead && <div className="lead">{plain(q.lead)}</div>}
-        <Html className="qtext" html={q.text} />
-        {q.image && <img src={q.image} alt="Diagram for this question" />}
-        <ul className="opts" role="list">
-          {q.options.map(([k, v]) => (
-            <li key={k}>
-              <button className={`opt ${live.picks[q.id] === k ? 'picked' : ''}`} aria-pressed={live.picks[q.id] === k} onClick={() => put({ picks: { ...live.picks, [q.id]: k } })}>
-                <span className="bub">{k}</span><Html as="span" html={v} />
-              </button>
-            </li>
-          ))}
-        </ul>
+        <p className={live.left < 300 ? 'clock low' : 'clock'}><span>Time left</span> {mm}:{ss}</p>
+      </header>
+      <div className="hall-in">
+        <div className="hall-q">
+          <p className="qmeta"><b>Question {i - first + 1} of {mine.length}</b></p>
+          <Question q={q} />
+          <ul className="opts" role="list">
+            {q.options.map(([k, v]) => (
+              <li key={k}>
+                <button className={`opt ${live.picks[q.id] === k ? 'picked' : ''}`} aria-pressed={live.picks[q.id] === k} onClick={() => put({ picks: { ...live.picks, [q.id]: k } })}>
+                  <span className="bub">{k}</span><Html as="span" html={v} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <aside className={grid ? 'open' : ''}>
+          <h2>{label(subject)}</h2>
+          <div className="grid" role="group" aria-label="Jump to a question">
+            {mine.map((x, k) => (
+              <button key={x.q.id} className={`${live.picks[x.q.id] ? 'on' : ''} ${first + k === i ? 'at' : ''}`} onClick={() => { put({ at: first + k }); setGrid(false) }}>{k + 1}</button>
+            ))}
+          </div>
+          <p className="fine">Black means answered. {blank} left in the whole exam.</p>
+          <button className="quiet" onClick={() => setCalc(!calc)}>{calc ? 'Hide calculator' : 'Calculator'}</button>
+          {calc && <Calc />}
+          <p className="kbd"><kbd>A</kbd> to <kbd>D</kbd> answer, <kbd>N</kbd> next, <kbd>P</kbd> previous, <kbd>S</kbd> submit, <kbd>R</kbd> go back</p>
+        </aside>
       </div>
-      <div className="pair">
+      <footer>
         <button className="btn ghost" disabled={i === 0} onClick={() => put({ at: i - 1 })}>Previous</button>
-        {i + 1 < items.length ? <button className="btn" onClick={() => put({ at: i + 1 })}>Next</button> : <button className="btn red" onClick={submit}>Submit</button>}
-      </div>
-      <button className="link" onClick={() => setCalc(!calc)}>{calc ? 'Hide calculator' : 'Calculator'}</button>
-      {calc && <Calc />}
-      <p className="kbd">Same keys as the exam: <kbd>A</kbd>–<kbd>D</kbd> answer, <kbd>N</kbd> next, <kbd>P</kbd> previous, <kbd>S</kbd> submit</p>
-    </>
+        <button className="quiet only-phone" onClick={() => setGrid(!grid)}>{grid ? 'Close' : 'Questions'}</button>
+        <button className="quiet" onClick={() => setSure(true)}>Submit</button>
+        <button className="cta" onClick={() => (i + 1 < items.length ? put({ at: i + 1 }) : setSure(true))}>{i + 1 < items.length ? 'Next' : 'Submit'}</button>
+      </footer>
+      {sure && (
+        <div className="sure" role="alertdialog" aria-modal="true" aria-labelledby="sure-t">
+          <div>
+            <h2 id="sure-t">Submit your exam?</h2>
+            <p>{blank ? `${blank} ${blank === 1 ? 'question has' : 'questions have'} no answer.` : 'You answered every question.'} The clock is still running.</p>
+            <div className="go">
+              <button className="cta" autoFocus onClick={() => setSure(false)}>Go back <kbd>R</kbd></button>
+              <button className="quiet" onClick={() => finish(live)}>Yes, submit <kbd>Y</kbd></button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -212,23 +247,27 @@ function Marked({ items, picks, size }: { items: Item[]; picks: Record<string, s
   const missed = items.filter((x) => picks[x.q.id] && picks[x.q.id] !== x.q.answer).length
   return (
     <>
-      <div className="center">
-        <h2>{SIZES[size].name} marked</h2>
-        <div className="score" style={{ margin: '10px 0 18px' }}>{total} <small>/ 400</small></div>
-      </div>
-      <ul className="topics box">
-        {per.map((x) => (
-          <li key={x.subject}>
-            <span className="t">{label(x.subject)}</span>
-            <span className="s">{x.right} right of {x.asked}</span>
-            <span className="m">{x.score}<small>of 100</small></span>
-          </li>
-        ))}
-      </ul>
-      <div className="btn-col">
-        {missed > 0 && <button className="btn" onClick={() => go('/fix')}>Do my corrections <span className="sub">{missed} missed</span></button>}
-        <button className="btn ghost" onClick={() => { set({ checked: true }); go('/map') }}>See my path</button>
-      </div>
+      <Arrive score={total} board="MOCK">
+        <h1><N>{total}</N> of <N>400</N></h1>
+        <p>{SIZES[size].name}, marked. {missed > 0 ? `You missed ${missed}. They are waiting in your corrections.` : ''}</p>
+        <div className="go">
+          {missed > 0 && <a className="cta" href="#/fix">Do my corrections</a>}
+          <button className={missed > 0 ? 'quiet' : 'cta'} onClick={() => { set({ checked: true }); location.hash = '/map' }}>See my road</button>
+        </div>
+      </Arrive>
+      <section className="wrap split">
+        <div>
+          <h2>Marks by subject</h2>
+          <ul className="lines plain">
+            {per.map((x) => <li key={x.subject}><div><b>{label(x.subject)}</b><span>{x.right} right of {x.asked}</span><em>{x.score} of 100</em></div></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2>Ahead of about {ofHundred(total)} of every 100 candidates</h2>
+          <Crowd from={total} to={total} />
+          <CrowdNote />
+        </div>
+      </section>
     </>
   )
 }
