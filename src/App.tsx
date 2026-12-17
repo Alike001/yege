@@ -5,6 +5,8 @@ import { Check } from './screens/Check'
 import { MarksMap } from './screens/Map'
 import { Today } from './screens/Today'
 import { Snap } from './screens/Snap'
+import { Example } from './screens/Example'
+import { daysToExam } from './lib/exam'
 import { Duel } from './screens/Duel'
 import { bytesToday, kb } from './lib/data'
 import { useSave } from './lib/store'
@@ -44,13 +46,14 @@ export default function App() {
     : h === '/check' ? <Check />
     : h === '/map' ? <MarksMap />
     : h === '/today' ? <Today />
+    : h === '/example' ? <Example />
     : h === '/snap' ? <Snap />
     : <Home />
   return (
     <div className="app">
       <header className="top">
         <a className="brand" href={s.checked ? '#/map' : '#/'}>Yege</a>
-        <span className="small muted">{online ? 'Find your lost JAMB marks' : 'Offline, still working'}</span>
+        <span className="small muted">{!online ? 'Offline, still working' : daysToExam() ? `${daysToExam()} days to UTME` : 'UTME is on'}</span>
       </header>
       <main>{screen}</main>
       <footer className="foot">

@@ -1,7 +1,8 @@
 import { go, usePools, Waiting } from '../ui/bits'
 import { reset, set, useSave } from '../lib/store'
-import { estimateAll, nextTarget, pathTo } from '../lib/engine'
-import { label, LANGS } from '../lib/subjects'
+import { estimateAll } from '../lib/engine'
+import { Result } from '../ui/Result'
+import { LANGS } from '../lib/subjects'
 
 export function MarksMap() {
   const s = useSave()
@@ -12,8 +13,6 @@ export function MarksMap() {
   }
   if (!pools) return <Waiting err={err} retry={retry} />
   const { subjects, total } = estimateAll(pools, s.stats)
-  const target = nextTarget(total)
-  const { path, reachable } = pathTo(target, subjects, total)
   const answered = subjects.reduce((a, x) => a + x.answered, 0)
   const first = s.history[0]?.total ?? total
   return (
@@ -32,43 +31,7 @@ export function MarksMap() {
         Start today’s 15 minutes
       </button>
 
-      <div className="page" style={{ marginTop: 22 }}>
-        <h2>Your path to {target}</h2>
-        <p className="small">
-          {reachable
-            ? `Get good at these ${path.length === 1 ? 'one topic' : `${path.length} topics`}, in this order, and your estimate reaches ${target}.`
-            : 'Start with the topics worth the most marks to you.'}
-        </p>
-        <ol className="topics num">
-          {path.slice(0, 8).map((t) => (
-            <li key={t.subject + t.name}>
-              <span className="t">{t.label}</span>
-              <span className="s">{label(t.subject)}. {Math.round(t.pct)} of every 100 questions</span>
-              <span className="m">+{Math.round(t.gain)}<small>marks</small></span>
-            </li>
-          ))}
-        </ol>
-        {path.length > 8 && <p className="small muted" style={{ margin: 0 }}>and {path.length - 8} smaller ones.</p>}
-      </div>
-
-      <h2>Where your marks are going</h2>
-      {subjects.map((x) => (
-        <details className="subj" key={x.subject}>
-          <summary><span>{label(x.subject)}</span><b>{Math.round(x.score)}/100</b></summary>
-          <div className="inner">
-            <ul className="topics">
-              {x.topics.filter((t) => t.stake >= 0.5).slice(0, 8).map((t) => (
-                <li key={t.name}>
-                  <span className="t">{t.label}</span>
-                  <span className="s">{t.n ? `You got ${t.c} of ${t.n}` : 'Not tried yet'}</span>
-                  <span className="m">−{Math.round(t.stake)}<small>marks</small></span>
-                  <span className="bar" aria-hidden><i style={{ width: `${Math.min(100, t.stake * 2.5)}%` }} /></span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </details>
-      ))}
+      <Result pools={pools} stats={s.stats} target={s.target} onTarget={(target) => set({ target })} />
 
       <button className="btn ghost" style={{ marginTop: 18 }} onClick={() => go('/snap')}>
         Turn my notes into questions

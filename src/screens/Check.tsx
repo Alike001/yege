@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Count, go, usePools, Waiting } from '../ui/bits'
 import { Quiz } from '../ui/Quiz'
 import { record, set, tickStreak, useSave } from '../lib/store'
-import { checkSet, estimateAll, nextTarget, pathTo } from '../lib/engine'
+import { checkSet, aimFor, estimateAll, pathTo } from '../lib/engine'
 import { label } from '../lib/subjects'
 import type { Pool } from '../lib/types'
 
@@ -37,7 +37,7 @@ function Run({ pools }: { pools: Pool[] }) {
       />
     )
 
-  const target = nextTarget(total)
+  const target = aimFor(total, s.target)
   const { path, reachable } = pathTo(target, subjects, total)
   return (
     <div className="center">

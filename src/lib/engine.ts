@@ -80,6 +80,40 @@ export function pathTo(target: number, subjects: SubjectEst[], total: number) {
   return { path, reaches: Math.round(sum), reachable: sum >= target }
 }
 
+/** The score to aim for: the student's own choice until they pass it, then the next step up. */
+export const aimFor = (total: number, chosen?: number) => (chosen && chosen > total ? chosen : nextTarget(total))
+
+const DAY = 864e5
+export type Step = { from: number; to: number; topics: TopicEst[] }
+
+/**
+ * Spreads the path over the time left before the exam. Topics worth more marks get more days.
+ * The last two weeks are kept free for full mock exams.
+ */
+export function studyPlan(path: TopicEst[], now: number, exam: number): { steps: Step[]; mocksFrom: number } {
+  const days = Math.max(0, Math.floor((exam - now) / DAY))
+  const study = Math.max(0, days - 14)
+  const mocksFrom = now + study * DAY
+  if (!path.length || study < 1) return { steps: [], mocksFrom: now }
+  // With little time left, several topics share one stretch; a stretch is never shorter than 3 days.
+  const slots = Math.max(1, Math.min(path.length, Math.floor(study / 3)))
+  const groups: TopicEst[][] = Array.from({ length: slots }, () => [])
+  path.forEach((t, i) => groups[Math.floor((i * slots) / path.length)].push(t))
+  const worth = groups.map((g) => g.reduce((a, t) => a + t.gain, 0))
+  const sum = worth.reduce((a, b) => a + b, 0)
+  const spare = study - slots * 3 < 0 ? 0 : study - slots * 3
+  let used = 0
+  let at = 0
+  const steps = groups.map((topics, i) => {
+    used += worth[i]
+    const end = i === slots - 1 ? study : Math.min(study, (i + 1) * 3 + Math.round((spare * used) / sum))
+    const step = { from: now + at * DAY, to: now + (end - 1) * DAY, topics }
+    at = end
+    return step
+  })
+  return { steps, mocksFrom }
+}
+
 const shuffle = <T,>(a: T[]) => {
   const b = [...a]
   for (let i = b.length - 1; i > 0; i--) {

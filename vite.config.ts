@@ -10,7 +10,7 @@ function localApi(): Plugin {
       server.middlewares.use('/api', async (req, res, next) => {
         const url = new URL(req.originalUrl || '/', 'http://localhost')
         const name = url.pathname.replace('/api/', '')
-        if (!/^(pool|ai)$/.test(name)) return next()
+        if (!/^(pool|ai|topics)$/.test(name)) return next()
         const chunks: Buffer[] = []
         for await (const c of req) chunks.push(c as Buffer)
         const mod = await server.ssrLoadModule(`/api/${name}.ts`)

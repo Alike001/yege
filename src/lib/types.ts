@@ -33,7 +33,7 @@ export type Save = {
   v: 1
   name: string
   subjects: string[] // includes english-language
-  examDate?: string
+  target?: number // the score this student wants
   lang: 'en' | 'pcm' | 'yo' | 'ha' | 'ig'
   stats: Record<string, Record<string, Stat>> // subject -> topic -> stat
   seen: Record<string, 1>

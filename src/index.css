@@ -223,3 +223,10 @@ p { margin: 0 0 1em; }
 @media (max-width: 360px) { .qtext { margin-left: -28px; margin-right: -12px; padding: 0 12px 0 28px; } }
 .qmeta span:first-child { white-space: nowrap; }
 .qmeta span:last-child { text-align: right; }
+
+/* ---------- plan ---------- */
+.weeks { list-style: none; margin: 0 0 12px; padding: 0 0 0 16px; border-left: 2px solid var(--ink); }
+.weeks li { position: relative; padding: 0 0 14px; line-height: 1.35; }
+.weeks li::before { content: ''; position: absolute; left: -23px; top: 5px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); }
+.weeks li.now::before { background: var(--pen); border-color: var(--pen); }
+.weeks .when { display: block; font-size: .8rem; color: var(--ink-2); }
