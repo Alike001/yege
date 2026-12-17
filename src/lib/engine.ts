@@ -19,8 +19,8 @@ export type TopicEst = {
   acc: number
   stake: number // marks you are losing on this topic (out of 100 for the subject)
   gain: number // marks you win by reaching MASTERED
-  c: number
-  n: number
+  right: number
+  tried: number
 }
 export type SubjectEst = { subject: string; label: string; score: number; topics: TopicEst[]; answered: number }
 
@@ -49,12 +49,12 @@ export function estimateSubject(pool: Pool, stats: Record<string, Stat> = {}): S
       acc,
       stake: 100 * w * (1 - acc),
       gain: 100 * w * Math.max(0, MASTERED - acc),
-      c: st.c,
-      n: st.n,
+      right: st.r ?? st.c,
+      tried: st.t ?? st.n,
     }
   })
   out.sort((a, b) => b.stake - a.stake)
-  return { subject: pool.subject, label: pool.label, score, topics: out, answered: N }
+  return { subject: pool.subject, label: pool.label, score, topics: out, answered: topics.reduce((a, t) => a + (stats[t.name]?.t ?? stats[t.name]?.n ?? 0), 0) }
 }
 
 export function estimateAll(pools: Pool[], stats: Record<string, Record<string, Stat>>) {
@@ -149,20 +149,42 @@ export function checkSet(pools: Pool[], per = 3): Item[] {
 }
 
 /** "Today's 15 minutes": 10 questions from the topics costing you the most marks. */
-export function todaySet(pools: Pool[], subjects: SubjectEst[], seen: Record<string, 1>, n = 10): { items: Item[]; focus: TopicEst[] } {
+export function todaySet(pools: Pool[], subjects: SubjectEst[], seen: Record<string, number>, n = 10): { items: Item[]; focus: TopicEst[] } {
   const ranked = subjects.flatMap((s) => s.topics).sort((a, b) => b.stake - a.stake)
   const focus: TopicEst[] = []
   const items: Item[] = []
   const used = new Set<string>()
-  for (const t of ranked) {
-    if (items.length >= n) break
-    const pool = pools.find((p) => p.subject === t.subject)!
-    const qs = pool.questions.filter((q) => q.topic === t.name && !used.has(q.id) && (navigator.onLine || !q.image))
-    const fresh = shuffle(qs.filter((q) => !seen[q.id]))
-    const pick = [...fresh, ...shuffle(qs.filter((q) => seen[q.id]))].slice(0, Math.min(4, n - items.length))
-    if (!pick.length) continue
-    focus.push(t)
-    pick.forEach((q) => (used.add(q.id), items.push({ subject: t.subject, q })))
+  // New questions first. Only when the big topics have run out do old ones come back.
+  for (const again of [false, true]) {
+    for (const t of ranked) {
+      if (items.length >= n) break
+      const pool = pools.find((p) => p.subject === t.subject)!
+      const qs = pool.questions.filter(
+        (q) => q.topic === t.name && !used.has(q.id) && !!seen[q.id] === again && (navigator.onLine || !q.image),
+      )
+      const pick = shuffle(qs).slice(0, Math.min(4, n - items.length))
+      if (!pick.length) continue
+      if (!focus.includes(t)) focus.push(t)
+      pick.forEach((q) => (used.add(q.id), items.push({ subject: t.subject, q })))
+    }
   }
   return { items: shuffle(items), focus }
+}
+
+/** Marks for one subject in a mock: right answers scaled to 100, the way JAMB reports them. */
+export const scaled = (right: number, asked: number) => (asked ? Math.round((right / asked) * 100) : 0)
+
+/** A mock paper: topics in the same proportion JAMB uses, passages kept together. */
+export function mockSet(pool: Pool, size: number, online = true): Item[] {
+  const usable = pool.questions.filter((q) => online || !q.image)
+  const total = pool.topics.reduce((a, t) => a + t.pct, 0) || 1
+  const picked = new Map<string, Q>()
+  for (const t of pool.topics) {
+    const want = Math.round((t.pct / total) * size)
+    for (const q of shuffle(usable.filter((x) => x.topic === t.name)).slice(0, want)) picked.set(q.id, q)
+  }
+  for (const q of shuffle(usable)) if (picked.size < size) picked.set(q.id, q)
+  const qs = shuffle([...picked.values()]).slice(0, size)
+  const key = (q: Q) => q.passage || ''
+  return qs.sort((a, b) => key(b).localeCompare(key(a))).map((q) => ({ subject: pool.subject, q }))
 }

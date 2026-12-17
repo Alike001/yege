@@ -8,6 +8,8 @@ import { Snap } from './screens/Snap'
 import { Example } from './screens/Example'
 import { daysToExam } from './lib/exam'
 import { WhatJambAsks } from './screens/Asks'
+import { Mock } from './screens/Mock'
+import { Fix } from './screens/Fix'
 import { Duel } from './screens/Duel'
 import { bytesToday, kb } from './lib/data'
 
@@ -46,6 +48,8 @@ export default function App() {
     : h === '/map' ? <MarksMap />
     : h === '/today' ? <Today />
     : h.startsWith('/asks') ? <WhatJambAsks subject={h.slice(6)} />
+    : h === '/mock' ? <Mock />
+    : h === '/fix' ? <Fix />
     : h === '/example' ? <Example />
     : h === '/snap' ? <Snap />
     : <Home />

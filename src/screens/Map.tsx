@@ -14,6 +14,7 @@ export function MarksMap() {
   if (!pools) return <Waiting err={err} retry={retry} />
   const { subjects, total } = estimateAll(pools, s.stats)
   const answered = subjects.reduce((a, x) => a + x.answered, 0)
+  const fixes = pools.reduce((a, p) => a + p.questions.filter((q) => s.wrong[q.id]).length, 0)
   const first = s.history[0]?.total ?? total
   return (
     <>
@@ -31,14 +32,18 @@ export function MarksMap() {
         Start today’s 15 minutes
       </button>
 
+      <div className="pair" style={{ marginTop: 14 }}>
+        <button className="btn ghost" onClick={() => go('/mock')}>Mock exam</button>
+        <button className="btn ghost" onClick={() => go('/fix')}>Corrections{fixes > 0 && <span className="count">{fixes}</span>}</button>
+      </div>
+
       <Result pools={pools} stats={s.stats} target={s.target} onTarget={(target) => set({ target })} />
 
-      <button className="btn ghost" style={{ marginTop: 18 }} onClick={() => go('/snap')}>
-        Turn my notes into questions
-      </button>
-      <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => go(`/asks/${s.subjects[1]}`)}>
-        What JAMB really asks
-      </button>
+      <h2 style={{ marginTop: 26 }}>More ways to practise</h2>
+      <div className="btn-col">
+        <button className="btn ghost" onClick={() => go('/snap')}>Turn my notes into questions</button>
+        <button className="btn ghost" onClick={() => go(`/asks/${s.subjects[1]}`)}>What JAMB really asks</button>
+      </div>
 
       <details className="subj" style={{ marginTop: 22 }}>
         <summary><span>How is this worked out?</span></summary>
@@ -46,7 +51,8 @@ export function MarksMap() {
           <p>
             Marks you are losing on a topic = how often JAMB asks it × how often you miss it. Topic shares come from{' '}
             {pools.reduce((a, p) => a + p.totalQuestions, 0).toLocaleString()} real past questions in your 4 subjects. No AI is
-            used for your score. It is an estimate, not a JAMB result.
+            used for your score. Recent answers count more than old ones, and repeating a question within 3 days does not
+            count. It is an estimate, not a JAMB result.
           </p>
         </div>
       </details>

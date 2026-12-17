@@ -27,6 +27,7 @@ function Run({ pools }: { pools: Pool[] }) {
       <Quiz
         items={items}
         topicLabel={(sub, t) => pools.find((p) => p.subject === sub)?.topics.find((x) => x.name === t)?.label || t}
+        canReport
         onAnswer={record}
         onDone={() => {
           set((x) => ({ checked: true, history: [...x.history, { at: Date.now(), total: estimateAll(pools, x.stats).total }] }))
@@ -45,7 +46,7 @@ function Run({ pools }: { pools: Pool[] }) {
       <div className="score" style={{ margin: '10px 0 18px' }}>
         <Count to={total} /> <small>/ 400</small>
       </div>
-      <p className="small muted">A first estimate from {items.length} answers. It gets sharper as you practise.</p>
+      <p className="small muted">A first estimate from a few answers. It gets sharper as you practise.</p>
       <div className="page" style={{ textAlign: 'left' }}>
         <h3>{reachable ? `You are ${path.length} ${path.length === 1 ? 'topic' : 'topics'} away from ${target}` : `Your biggest wins`}</h3>
         <ul className="topics">

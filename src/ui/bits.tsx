@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { cachedPool, loadPools } from '../lib/data'
+import { useSave } from '../lib/store'
 import type { Pool } from '../lib/types'
 
 export const go = (path: string) => {
@@ -65,7 +66,9 @@ export function usePools(subjects: string[]) {
       live = false
     }
   }, [key, tries])
-  return { pools, err: err && !pools, retry: () => setTries((t) => t + 1) }
+  const { hidden } = useSave()
+  const shown = useMemo(() => pools?.map((p) => ({ ...p, questions: p.questions.filter((q) => !hidden[q.id]) })) ?? null, [pools, hidden])
+  return { pools: shown, err: err && !pools, retry: () => setTries((t) => t + 1) }
 }
 
 export function Waiting({ err, retry, text = 'Getting real JAMB questions…' }: { err?: boolean; retry?: () => void; text?: string }) {

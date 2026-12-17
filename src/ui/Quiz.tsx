@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Html, plain } from './Html'
 import { Calc } from './Calc'
 import { label as subjLabel, LANGS } from '../lib/subjects'
-import { get, set } from '../lib/store'
+import { get, reject, set } from '../lib/store'
 import { getJSON } from '../lib/data'
 import type { Item } from '../lib/engine'
 import type { Answer } from '../lib/types'
@@ -14,12 +14,14 @@ type Props = {
   onDone: (answers: Answer[]) => void
   top?: ReactNode
   aiExplain?: boolean
+  canReport?: boolean
 }
 
-export function Quiz({ items, topicLabel, onAnswer, onDone, top, aiExplain = true }: Props) {
+export function Quiz({ items, topicLabel, onAnswer, onDone, top, aiExplain = true, canReport = false }: Props) {
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<Answer[]>([])
   const [calc, setCalc] = useState(false)
+  const [bad, setBad] = useState(() => new Set<string>())
   const it = items[i]
   const q = it.q
   const done = answers[i]
@@ -40,8 +42,8 @@ export function Quiz({ items, topicLabel, onAnswer, onDone, top, aiExplain = tru
     if (i + 1 < items.length) {
       setI(i + 1)
       window.scrollTo({ top: 0 })
-    } else onDone(answers)
-  }, [answers, i, items.length, onDone])
+    } else onDone(answers.filter((a) => !bad.has(a.id)))
+  }, [answers, i, items.length, onDone, bad])
 
   // Same keys as the real JAMB CBT: A-D to choose, N for next.
   useEffect(() => {
@@ -115,6 +117,11 @@ export function Quiz({ items, topicLabel, onAnswer, onDone, top, aiExplain = tru
               )}
             </div>
             {q.why ? <div className="explain">{q.why}</div> : aiExplain && <Explain key={q.id} item={it} picked={done.picked} />}
+            {canReport && (bad.has(q.id) ? (
+              <p className="small" style={{ margin: '10px 0 0' }}>Removed. It will not count and you will not see it again.</p>
+            ) : (
+              <button className="link small" onClick={() => { reject(q.id); setBad(new Set(bad).add(q.id)) }}>Bad question? Remove it</button>
+            ))}
           </>
         )}
       </div>

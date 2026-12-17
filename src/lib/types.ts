@@ -25,7 +25,8 @@ export type Pool = {
   at: number
 }
 
-export type Stat = { c: number; n: number }
+/** c, n: recent-weighted (older answers fade). r, t: plain count, for showing "4 of 7". */
+export type Stat = { c: number; n: number; r?: number; t?: number }
 
 export type Answer = { id: string; subject: string; topic: string; picked: string | null; correct: boolean }
 
@@ -36,7 +37,10 @@ export type Save = {
   target?: number // the score this student wants
   lang: 'en' | 'pcm' | 'yo' | 'ha' | 'ig'
   stats: Record<string, Record<string, Stat>> // subject -> topic -> stat
-  seen: Record<string, 1>
+  seen: Record<string, number> // question id -> when it was last answered
+  wrong: Record<string, { s: string; ok: number }> // my corrections: subject, times right since
+  hidden: Record<string, 1> // questions the student reported as bad
+  mocks: { at: number; total: number; size: number }[]
   history: { at: number; total: number }[]
   checked: boolean // finished "Find my marks"
   streak: { last: string; days: number }

@@ -31,6 +31,7 @@ function Run({ pools }: { pools: Pool[] }) {
         items={items}
         top={<Ticker total={total} start={start} />}
         topicLabel={(sub, t) => pools.find((p) => p.subject === sub)?.topics.find((x) => x.name === t)?.label || t}
+        canReport
         onAnswer={record}
         onDone={(a) => {
           set((x) => ({ history: [...x.history, { at: Date.now(), total: estimateAll(pools, x.stats).total }] }))
