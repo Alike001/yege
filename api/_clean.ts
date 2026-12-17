@@ -48,6 +48,8 @@ export function normalize(q: RawQ): Q | null {
   if (options.length < 2 || !options.some(([k]) => k === answer)) return null
   // Scanning errors sometimes leave two identical options (CO and CO2 both as "CO"): not answerable.
   if (new Set(options.map(([, v]) => v.replace(/\s+/g, ' ').trim())).size < options.length) return null
+  // A bare file name instead of a link can never load, so the question cannot be answered.
+  if (q.imageUrl && !q.imageUrl.startsWith('https://')) return null
   // Some ALOC images are worked SOLUTIONS, not the question: never show those as the question.
   const image = q.imageUrl && !/solution/i.test(q.imageUrl) ? q.imageUrl : undefined
   // A question that refers to a diagram we don't have is unfair: drop it.

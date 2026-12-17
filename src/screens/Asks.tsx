@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { go, Waiting } from '../ui/bits'
-import { getJSON, tidy } from '../lib/data'
+import { cachedPool, getJSON, tidy } from '../lib/data'
 import { lessonFor } from '../lib/lessons'
 import { useSave } from '../lib/store'
 import { ENGLISH, label, SUBJECTS } from '../lib/subjects'
@@ -8,7 +8,7 @@ import { ENGLISH, label, SUBJECTS } from '../lib/subjects'
 type Asks = {
   subject: string
   total: number
-  papers: number
+  papers?: number // not known when we only have the questions saved on this device
   years: { min: number; max: number }
   topics: { name: string; label: string; pct: number; count: number; recent: number }[]
 }
@@ -52,7 +52,12 @@ function List({ subject }: { subject: string }) {
         localStorage.setItem(KEY, JSON.stringify(r))
         if (live) setD(r)
       },
-      () => live && setErr(true),
+      () => {
+        const p = cachedPool(subject)
+        if (!live) return
+        if (p) setD((old) => old ?? { subject, total: p.totalQuestions, years: p.years, topics: p.topics.map((t) => ({ ...t, recent: t.pct })) })
+        else setErr(true)
+      },
     )
     return () => {
       live = false
@@ -78,8 +83,8 @@ function List({ subject }: { subject: string }) {
             })}
           </div>
           <p className="fine">
-            Each bubble is one question in every 100. Counted by ALOC Station from {d.total.toLocaleString()} questions in {d.papers} papers, {d.years.min} to {d.years.max}.
-            {d.papers < 8 && ' This subject has few papers on record, so treat it as a rough guide.'}
+            Each bubble is one question in every 100. Counted by ALOC Station from {d.total.toLocaleString()} questions{d.papers ? ` in ${d.papers} papers` : ''}, {d.years.min} to {d.years.max}.
+            {!!d.papers && d.papers < 8 && ' This subject has few papers on record, so treat it as a rough guide.'}
           </p>
         </div>
         <ol className="rank">

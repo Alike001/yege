@@ -150,6 +150,7 @@ test('questions nobody could answer fairly are dropped', () => {
   assert.equal(raw({ correctAnswer: 'e' }), null, 'answer is not an option')
   assert.equal(raw({ options: { a: 'CO', b: 'CO' } }), null, 'two identical options')
   assert.equal(raw({ text: 'In the diagram above, find x.' }), null, 'missing diagram')
+  assert.equal(raw({ imageUrl: 'Q5_Graph.png' }), null, 'diagram is a file name, not a link')
   assert.equal(raw({ text: 'Who was Aliya?', section: 'This question is based on Bolaji Abdullahi\'s Sweet Sixteen' }), null, 'old novel')
   assert.equal(raw({ text: 'choose the most appropriate option nearest in meaning to the word(s) underlined.' }), null, 'instruction only')
 })

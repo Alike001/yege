@@ -42,6 +42,7 @@ export async function loadPool(subject: string): Promise<Pool> {
   try {
     const p = await getJSON<Pool>(`/api/pool?subject=${subject}`)
     if (!p.questions?.length) throw new Error('empty pool')
+    p.questions = p.questions.filter((q) => !q.image || q.image.startsWith('https://'))
     p.topics.forEach((t) => (t.label = tidy(t.label)))
     // keep questions we already had, so offline practice keeps growing
     if (c) {
