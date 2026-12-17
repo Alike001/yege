@@ -102,6 +102,7 @@ export function RoadView({ pools, stats, target: chosen, onTarget, who, intro, c
             </ol>
             <p>
               Also read <b>Wounds to Wings</b> by Samuel Adekoya, JAMB’s novel for 2027 (<a href="https://thesun.ng/jamb-2027-utme-novel-does-not-promote-any-religion-board-insists/" target="_blank" rel="noreferrer">source</a>).
+              {' '}Registration closes 17 January and JAMB’s own mock exam is on 20 February, if you chose it by 20 December (<a href="https://nairametrics.com/2026/12/17/jamb-sets-december-20-deadline-for-2027-utme-mock-exam-registration/" target="_blank" rel="noreferrer">Nairametrics</a>).
               {' '}UTME starts 15 March (<a href="https://www.jamb.gov.ng/" target="_blank" rel="noreferrer">JAMB</a>).
             </p>
           </div>

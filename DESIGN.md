@@ -12,7 +12,7 @@ colors:
   go: "#0B7A43"         # marks won, right answer
   stop: "#C8281E"       # wrong answer only
 typography:
-  display: Danfo (OFL, Afrotype). The wordmark and headlines, with figures set in Onest. Tested smaller: 17, 11 and 14 become impossible to tell apart.
+  display: Danfo (OFL, Afrotype). The wordmark and the bus only. Headlines are Onest 800, because a headline must be read in one second. Tested smaller: 17, 11 and 14 become impossible to tell apart.
   text: Onest (OFL) 400 to 800. Chosen because it covers Yorùbá, Igbo and Hausa letters.
 radius: { control: 10px, panel: 14px }
 ---
@@ -27,7 +27,7 @@ One idea: your score is a bus, topics are stops, each stop is worth marks. Every
 
 # Do not
 - Cream paper, serif headlines, hard offset shadows, tilted stamps, labels above headings, gradients.
-- Danfo lettering for numbers, or under 34px.
+- Danfo lettering for headlines or numbers.
 - Red for decoration. Red means wrong.
 
 # Motion

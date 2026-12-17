@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Danfo } from './Danfo'
 
-export type Stop = { id: string; label: string; sub: string; gain: number }
+export type Stop = { id: string; label: string; sub: string; gain?: number }
 
 // Distant roofline, one path, drawn once for the widest road.
 const CITY = (() => {
@@ -42,7 +42,9 @@ export function Road({ stops, at, onAt, score, board }: {
     <div className="road" ref={box}>
       <svg className="city" style={{ transform: `translateX(${-cam * 0.25}px)` }} width="2400" height="100" aria-hidden><path d={CITY} /></svg>
       <div className="world" style={{ width: world, transform: `translateX(${-cam}px)` }}>
-        {stops.map((t, i) => (
+        {stops.map((t, i) => t.gain == null ? (
+          <div key={t.id} className={`stop ${i < at ? 'won' : ''}`} style={{ left: pad + (i + 1) * gap + bus / 2 }}><span className="plate"><b>{t.label}</b></span></div>
+        ) : (
           <button
             key={t.id}
             className={`stop ${i < at ? 'won' : ''}`}
