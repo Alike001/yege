@@ -1,6 +1,7 @@
 import { go, usePools, Waiting } from '../ui/bits'
 import { reset, set, useSave } from '../lib/store'
-import { estimateAll } from '../lib/engine'
+import { aimFor, estimateAll, pathTo } from '../lib/engine'
+import { ShareSlip } from '../ui/ShareSlip'
 import { Result } from '../ui/Result'
 import { LANGS } from '../lib/subjects'
 
@@ -15,6 +16,8 @@ export function MarksMap() {
   const { subjects, total } = estimateAll(pools, s.stats)
   const answered = subjects.reduce((a, x) => a + x.answered, 0)
   const fixes = pools.reduce((a, p) => a + p.questions.filter((q) => s.wrong[q.id]).length, 0)
+  const target = aimFor(total, s.target)
+  const { path } = pathTo(target, subjects, total)
   const first = s.history[0]?.total ?? total
   return (
     <>
@@ -39,8 +42,9 @@ export function MarksMap() {
 
       <Result pools={pools} stats={s.stats} target={s.target} onTarget={(target) => set({ target })} />
 
-      <h2 style={{ marginTop: 26 }}>More ways to practise</h2>
+      <h2 style={{ marginTop: 26 }}>More</h2>
       <div className="btn-col">
+        <ShareSlip key={`${total}-${target}`} total={total} target={target} path={path} />
         <button className="btn ghost" onClick={() => go('/snap')}>Turn my notes into questions</button>
         <button className="btn ghost" onClick={() => go(`/asks/${s.subjects[1]}`)}>What JAMB really asks</button>
       </div>
