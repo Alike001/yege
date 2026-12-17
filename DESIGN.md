@@ -1,6 +1,6 @@
 ---
 name: Yege, the road to your score
-status: proposed (home page only)
+status: approved direction, used on every screen
 colors:
   danfo: "#FBB80F"      # sampled from photos of real Lagos danfos (#F0B000 to #F0C010)
   danfo-deep: "#D99400" # pressed edge, bus shadow side
@@ -12,7 +12,7 @@ colors:
   go: "#0B7A43"         # marks won, right answer
   stop: "#C8281E"       # wrong answer only
 typography:
-  display: Danfo (OFL, Afrotype). The wordmark and the main headline only. Tested smaller: 17, 11 and 14 become impossible to tell apart.
+  display: Danfo (OFL, Afrotype). The wordmark and headlines, with figures set in Onest. Tested smaller: 17, 11 and 14 become impossible to tell apart.
   text: Onest (OFL) 400 to 800. Chosen because it covers Yorùbá, Igbo and Hausa letters.
 radius: { control: 10px, panel: 14px }
 ---

@@ -1,45 +1,41 @@
 # Yege
 
-**Find the JAMB marks you are losing, and win them back in 15 minutes a day.**
+**Know your JAMB score, then raise it, one topic at a time.**
 
 **Try it: [yege.vercel.app](https://yege.vercel.app)** · [See an example result](https://yege.vercel.app/#/example) (one tap, no test needed)
 
-![Yege home page: an example student goes from 189 to 257 by fixing five topics](docs/home.png)
+![Yege home page: a danfo with an example student's score drives past five topics](docs/home.png)
 
 *Yege* means "to pass" in Yorùbá. Built for Zura Hack: Beta Edition, Social Impact track.
 
 ## The problem
 
-In UTME 2026, 1,955,069 people registered and more than 75% scored below 200 of 400. About half (983,187) landed between 160 and 199, close to the line ([The Sun, April 2026](https://thesun.ng/poor-performance-familiar-hiccups-overshadow-2026-utme/)).
+In UTME 2025, 1,931,467 people got a result and 71 of every 100 scored below 200 of 400 ([The Nation, May 2025](https://thenationonlineng.net/2025-utme-result-ranks-best-in-12-years-despite-glitches-says-jamb/)). In JAMB's first release that year, half of everybody landed between 160 and 199, close to the line ([TheCable](https://www.thecable.ng/jamb-says-over-75-of-2025-utme-candidates-scored-below-200/)). 2025 is the latest year we found a full breakdown for.
 
 Most practice apps hand students random past questions. That hides the most useful fact about JAMB: topics are not worth the same. Algebra is about 33 of every 100 Maths questions. Trigonometry is about 3.
 
-## The story
+## The idea: your score is a danfo
 
-![Four drawings: Tolu scores 189, practises at random, has five topics circled in red, then practises those](docs/story.png)
+Your estimated score is painted on a Lagos danfo. Each weak topic is a bus stop with the marks it can add. Fix a topic and the bus drives on.
 
-Tolu is an example student. The topic weights are from real JAMB papers.
-
-## What Yege does
-
-1. **Find.** Answer 12 past questions, 3 from each of your 4 subjects. No sign-up.
-2. **See.** Get an estimated score out of 400 and the shortest list of topics that takes you to 150, 200, 250 or 300, with the marks each is worth and dates up to UTME (15 March 2027).
-3. **Fix.** Do 10 questions a day. Your estimate moves after every answer.
-
-| Your path | Mock exam | What JAMB asks |
+| Your road | Learn the topic | Exam hall |
 |---|---|---|
-| ![Path to 250](docs/path.png) | ![Mock exam with clock](docs/mock.png) | ![Physics topics ranked](docs/asks.png) |
+| ![The road, with the score on the bus and topics as stops](docs/road.png) | ![A 2-minute lesson on chords in a circle](docs/learn.png) | ![Full-screen mock exam with a clock](docs/hall.png) |
+
+1. **Find.** Answer 12 past questions, 3 from each of your 4 subjects. No sign-up. You get an estimated score out of 400.
+2. **See.** The shortest list of topics that takes you to 150, 200, 250 or 300, what each is worth, how many candidates it moves you past, and a timetable up to UTME (15 March 2027).
+3. **Learn and fix.** A 2-minute lesson for the 3 biggest topics in English, Maths, Physics and Chemistry, then past questions on it. Ten questions a day move the bus.
 
 It also has:
 
-- **Mock exam:** 180 questions, 2 hours, 4 subjects, marked over 400, with the real exam's keys. If the battery dies, you continue where you stopped. There is a 27-minute version too.
-- **Corrections:** every question you miss comes back until you get it right twice. A bad question can be removed, and it stops counting.
-- **What JAMB really asks:** each subject's topics ranked by how often they appear in past papers.
+- **Exam hall:** 180 questions, 2 hours, 4 subjects, marked over 400. If the battery dies, you continue where you stopped. There is a 27-minute version too.
+- **8-key trainer:** JAMB's exam can be done with A, B, C, D, N, P, S and R. Students who have never used a computer learn them in a minute.
+- **Topics:** what JAMB asks in 12 subjects, shown as 100 answer-sheet bubbles.
+- **Corrections:** every question you miss comes back until you get it right twice.
 - **Explain am:** any answer explained in English, Pidgin, Yorùbá, Hausa or Igbo.
 - **Notes to questions:** photograph a page of notes and get 5 questions from it.
 - **Challenge a friend:** a WhatsApp link with the same 10 questions. No account, nothing stored on a server.
-- **Result picture:** your score and path as one image, drawn on your phone.
-- **Offline:** after the first download, practice and mocks work without data.
+- **Offline:** after the first download, lessons, practice and mocks work without data.
 
 ## How the score works
 
@@ -69,6 +65,7 @@ So the gain over well-mixed random practice is small, and largest for students w
 ## What to know before trusting it
 
 - The score is an estimate. It has not been checked against real JAMB results.
+- "Ahead of 58 of every 100 candidates" is also an estimate. It uses UTME 2025 totals and assumes scores are spread evenly inside each published band ([`src/lib/crowd.ts`](src/lib/crowd.ts)).
 - ALOC's free plan does not tag every question by topic, so Gemini tagged 935 of them. On a check of 276 questions that ALOC had tagged itself, the two agreed on 232 (84%; English was lowest at 71%). The tags only choose which questions you practise. The topic shares are ALOC's own.
 - Explanations and questions made from notes are written by AI and can be wrong.
 - Past questions come from scanned papers. Yege drops ones with a missing diagram or repeated options, but some typing errors remain.
@@ -106,6 +103,9 @@ To test offline, run `pnpm build && pnpm preview`, or use the live site: load it
 | Path | What it is |
 |---|---|
 | `src/lib/engine.ts` | score, marks at stake, path to the target, study plan, question selection |
+| `src/lib/lessons.ts` | the 12 lessons, written by hand |
+| `src/lib/crowd.ts` | how a score compares with other candidates, with sources |
+| `DESIGN.md` | colours, type and rules for the look |
 | `src/lib/store.ts` | saves answers on the phone, corrections, fading old answers |
 | `test/`, `scripts/simulate.ts` | tests and the simulation |
 | `api/_clean.ts` | drops questions nobody could answer fairly |
@@ -122,6 +122,6 @@ To test offline, run `pnpm build && pnpm preview`, or use the live site: load it
 
 ## Built with
 
-React, TypeScript, Vite, vite-plugin-pwa, Vercel Functions, [ALOC Station](https://aloc.com.ng) for past questions, Google Gemini Flash-Lite for explanations, notes and topic tagging.
+React, TypeScript, Vite, vite-plugin-pwa, Vercel Functions, [ALOC Station](https://aloc.com.ng) for past questions, Google Gemini Flash-Lite for explanations, notes and topic tagging. Lettering is [Danfo](https://github.com/Afrotype/danfo) by Afrotype and text is [Onest](https://fonts.google.com/specimen/Onest), both under the SIL Open Font License.
 
 Yege is not affiliated with JAMB.
