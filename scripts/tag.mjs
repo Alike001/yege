@@ -1,4 +1,4 @@
-// node scripts/tag.mjs            tag every untagged question in the local pools (needs `pnpm dev --port 5199`)
+// node scripts/tag.mjs [subject…]  tag every untagged question in the local pools (needs `pnpm dev --port 5199`)
 // node scripts/tag.mjs --check f  score the tagger against questions ALOC already tagged (f = saved pool JSON)
 import { readFileSync, writeFileSync } from 'node:fs'
 
@@ -73,7 +73,8 @@ if (process.argv[2] === '--check') {
   const file = new URL('../api/_tags.ts', import.meta.url)
   const src = readFileSync(file, 'utf8')
   const tags = JSON.parse(src.slice(src.indexOf('= {') + 2))
-  for (const s of SUBJECTS) {
+  const only = process.argv.slice(2)
+  for (const s of only.length ? only : SUBJECTS) {
     let p = {}
     for (let a = 0; a < 5 && !(p.questions?.length >= 30); a++) {
       if (a) await sleep(30000)

@@ -7,6 +7,8 @@ import { TAGS } from './_tags.js'
 
 const ALOC = 'https://dev.aloc.com.ng/api/v1'
 const PAPERS = 5 // 5 recent papers x 15 questions = 5 credits. No cursor paging: ALOC charges extra for it.
+const PASSAGE_YEARS = [2018, 2019] // English papers whose first 15 questions hold a full reading passage
+const PAPERS_ENGLISH = 9 // a mock needs 60 English questions, and the old-novel ones are dropped
 
 export const config = { maxDuration: 30 }
 
@@ -38,11 +40,25 @@ export type Q = {
 
 const TTL = 60 * 60 * 48 // seconds
 
+// JAMB sets one novel and changes it (2027: Wounds to Wings). Questions on older novels cannot come up again,
+// and missing them says nothing about a student, so they must not touch the score.
+const OLD_NOVEL = /(based on|from the)[\s\S]{0,60}(novel|sweet sixteen|life changer|headmaster|in dependence|independence|last days at forcados)/i
+// Some records hold only the instruction ("choose the option nearest in meaning to the word underlined.") and no sentence.
+const ONLY_INSTRUCTION = /^\s*(from the words lettered[^.]*|choose the[^.]*(underlined|in italics|the gap|the gaps))\W*$/i
+// Typing slips in the source, corrected by question id.
+const TYPOS: Record<string, [string, string]> = {
+  '208205f1-26d9-4491-8a86-fb89386f6307': ['nsecurity has', 'Insecurity has'],
+}
+
 export function normalize(q: RawQ): Q | null {
   const options = Object.entries(q.options || {})
     .filter(([, v]) => v != null && String(v).trim() !== '')
     .map(([k, v]) => [k.toUpperCase(), String(v)] as [string, string])
     .sort((a, b) => a[0].localeCompare(b[0]))
+  const typo = TYPOS[q.id]
+  if (typo && q.text.startsWith(typo[0])) q = { ...q, text: q.text.replace(typo[0], typo[1]) }
+  const words = q.text.replace(/<[^>]+>/g, ' ')
+  if (ONLY_INSTRUCTION.test(words) || OLD_NOVEL.test(`${q.section || ''} ${words}`.replace(/<[^>]+>/g, ' '))) return null
   const answer = (q.correctAnswer || '').toUpperCase()
   if (options.length < 2 || !options.some(([k]) => k === answer)) return null
   // Scanning errors sometimes leave two identical options (CO and CO2 both as "CO"): not answerable.
@@ -131,12 +147,12 @@ export async function GET(request: Request) {
     for (const t of b.topics || []) for (const y of t.yearBreakdown || []) perYear.set(y.year, (perYear.get(y.year) || 0) + y.count)
     // Recent papers first; subjects with few recent papers (Biology, Economics) fall back to older ones.
     const years = [...perYear].filter(([, n]) => n >= 10).map(([y]) => y).sort((x, y) => y - x)
-    const papers = years.slice(0, PAPERS)
+    const papers = years.slice(0, subject === 'english-language' ? PAPERS_ENGLISH : PAPERS)
 
-    const readPaper = async (year: number, i: number): Promise<RawQ[]> => {
+    const readPaper = async (year: number): Promise<RawQ[]> => {
       if (!key) return []
-      // English papers open with long passages. Read one paper with them, and the rest without.
-      const noPassage = subject === 'english-language' && i > 0 ? '&excludePassages=true' : ''
+      // English papers open with long passages. Read two papers with them, and the rest without.
+      const noPassage = subject === 'english-language' && !PASSAGE_YEARS.includes(year) ? '&excludePassages=true' : ''
       const r = await alocJson(`/questions?subject=${subject}&examType=jamb&year=${year}&limit=15${noPassage}`, key).catch(() => null)
       return r?.data || []
     }
@@ -146,7 +162,7 @@ export async function GET(request: Request) {
       return (r?.data?.questions || []).map((x: any) => ({ ...x, metadata: { topic, subtopic: x.subtopic, difficultyScore: x.difficultyScore } }))
     }
     const raws = (
-      await Promise.all([...papers.map(readPaper), ...topics.filter((t: any) => t.pct >= 2).slice(0, 10).map((t: any) => readSamples(t.name))])
+      await Promise.all([...papers.map((y) => readPaper(y)), ...topics.filter((t: any) => t.pct >= 2).slice(0, 10).map((t: any) => readSamples(t.name))])
     ).flat()
 
     const seen = new Set<string>()

@@ -62,6 +62,10 @@ export function Result({ pools, stats, target: chosen, onTarget }: {
               <span><b>Full mock exams</b></span>
             </li>
           </ol>
+          <p className="small">
+            Also read <b>Wounds to Wings</b> by Samuel Adekoya, JAMB’s novel for 2027 (<a href="https://thesun.ng/jamb-2027-utme-novel-does-not-promote-any-religion-board-insists/" target="_blank" rel="noreferrer">source</a>). Yege leaves out
+            questions on older novels.
+          </p>
           <p className="small muted" style={{ margin: 0 }}>
             UTME starts 15 March (<a href="https://www.jamb.gov.ng/" target="_blank" rel="noreferrer">JAMB</a>). The plan changes as your marks change.
           </p>
@@ -77,7 +81,7 @@ export function Result({ pools, stats, target: chosen, onTarget }: {
               {x.topics.filter((t) => t.stake >= 0.5).slice(0, 8).map((t) => (
                 <li key={t.name}>
                   <span className="t">{t.label}</span>
-                  <span className="s">{t.n ? `You got ${t.c} of ${t.n}` : 'Not tried yet'}</span>
+                  <span className="s">{t.tried ? `You got ${t.right} of ${t.tried}` : 'Not tried yet'}</span>
                   <span className="m">−{Math.round(t.stake)}<small>marks</small></span>
                   <span className="bar" aria-hidden><i style={{ width: `${Math.min(100, t.stake * 2.5)}%` }} /></span>
                 </li>
