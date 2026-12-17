@@ -26,10 +26,10 @@ export function Practise() {
         )}
       </div>
       <ul className="lines">
+        <li><a href="#/race"><b>Race your class</b><span>One WhatsApp link. Everybody gets the same 10 questions</span><em>10 questions</em></a></li>
         <li><a href="#/fix"><b>Corrections</b><span>Questions you missed come back until you get them right twice</span><em>{waiting ? `${waiting} waiting` : 'None yet'}</em></a></li>
         <li><a href="#/asks"><b>One topic</b><span>Choose a topic. The biggest ones have a 2-minute lesson</span><em>5 questions</em></a></li>
         <li><a href="#/snap"><b>My notes</b><span>Snap a page of your notes and get questions from it</span><em>5 questions</em></a></li>
-        <li><a href={s.checked ? '#/today' : '#/setup'}><b>Challenge a friend</b><span>Finish any 10 questions, then send the same ones on WhatsApp</span><em>No account needed</em></a></li>
       </ul>
     </div>
   )

@@ -10,7 +10,7 @@ function localApi(): Plugin {
       server.middlewares.use('/api', async (req, res, next) => {
         const url = new URL(req.originalUrl || '/', 'http://localhost')
         const name = url.pathname.replace('/api/', '')
-        if (!/^(pool|ai|topics)$/.test(name)) return next()
+        if (!/^(pool|ai|topics|race)$/.test(name)) return next()
         const chunks: Buffer[] = []
         for await (const c of req) chunks.push(c as Buffer)
         const mod = await server.ssrLoadModule(`/api/${name}.ts`)
@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => {
         registerType: 'autoUpdate',
         includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
         manifest: {
-          name: 'Yege: find your JAMB marks',
+          name: 'Yege: raise your JAMB score',
           short_name: 'Yege',
           description: 'See where you are losing JAMB marks and win them back, 15 minutes a day.',
           theme_color: '#fbb80f',

@@ -14,11 +14,13 @@ type Props = {
   onAnswer?: (a: Answer) => void
   onDone: (answers: Answer[]) => void
   top?: ReactNode
+  road?: ReactNode // a race shows everybody's bus instead of one
+  from?: number // questions already answered before the page was reopened
   aiExplain?: boolean
   canReport?: boolean
 }
 
-export function Quiz({ items, topicLabel, onAnswer, onDone, top, aiExplain = true, canReport = false }: Props) {
+export function Quiz({ items, topicLabel, onAnswer, onDone, top, road, from = 0, aiExplain = true, canReport = false }: Props) {
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<Answer[]>([])
   const [calc, setCalc] = useState(false)
@@ -62,17 +64,17 @@ export function Quiz({ items, topicLabel, onAnswer, onDone, top, aiExplain = tru
   const pct = ((i + (done ? 1 : 0)) / items.length) * 100
   return (
     <div className="quiz">
-      <div className="trip" style={{ '--at': `${pct}%` } as React.CSSProperties}>
+      {road ?? <div className="trip" style={{ '--at': `${pct}%` } as React.CSSProperties}>
         <div className="trip-road" aria-hidden>
           {items.map((x, k) => <i key={x.q.id} className={answers[k] ? (answers[k].correct ? 'ok' : 'no') : ''} />)}
           <span><Danfo /></span>
         </div>
         {top}
-      </div>
+      </div>}
       <div className="quiz-in">
         <div className="question">
           <p className="qmeta">
-            <b>{i + 1} of {items.length}</b> {subjLabel(it.subject)}, {tl}
+            <b>{from + i + 1} of {from + items.length}</b> {subjLabel(it.subject)}, {tl}
             {q.year > 1990 ? `, JAMB ${q.year}` : ''}
           </p>
           <Question q={q} />

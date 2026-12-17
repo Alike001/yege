@@ -16,7 +16,7 @@ export const config = { maxDuration: 30 }
 
 
 // The shared cache outlives a deploy. Raise a subject's number when its question set changes.
-const VERSION: Record<string, number> = { 'english-language': 2 }
+const VERSION: Record<string, number> = { 'english-language': 2, mathematics: 2 }
 const TTL = 60 * 60 * 48 // seconds
 
 /** Cleaned, then filed under a topic (ours when ALOC sends none). */

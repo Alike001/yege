@@ -1,3 +1,5 @@
+import { cleanName, raceSet } from '../api/_race.ts'
+import { classMissed, merge } from '../src/lib/race.ts'
 import { behind, CROWD, ofHundred } from '../src/lib/crowd.ts'
 import { LESSONS } from '../src/lib/lessons.ts'
 // Run with: pnpm test
@@ -167,4 +169,33 @@ test('the crowd adds up to JAMB’s published UTME 2025 totals', () => {
 test('every lesson belongs to a real topic and ends with an answer', () => {
   for (const topics of Object.values(LESSONS))
     for (const l of Object.values(topics)) assert.ok(l.steps.length >= 2 && l.answer && l.trap && l.board)
+})
+
+// ---- race ----
+const racePool = () => withQuestions(12)[1]
+test('a race code always gives the same ten questions, whatever order the pool is in', () => {
+  const p = racePool()
+  const a = raceSet('babcde', p).map((q) => q.id)
+  assert.equal(new Set(a).size, 10)
+  assert.deepEqual(raceSet('babcde', { ...p, questions: [...p.questions].reverse() }).map((q) => q.id), a)
+  assert.notDeepEqual(raceSet('bzzzzz', p).map((q) => q.id), a)
+})
+test('no topic takes more than four race questions', () => {
+  const n: Record<string, number> = {}
+  for (const q of raceSet('babcde', racePool())) n[q.topic] = (n[q.topic] ?? 0) + 1
+  assert.ok(Math.max(...Object.values(n)) <= 4)
+})
+test('a bus never vanishes or rolls back when two phones write together', () => {
+  const old = [{ k: 'a', n: 'Ada', r: '110' }, { k: 'b', n: 'Musa', r: '1' }]
+  const now = merge(old, [{ k: 'a', n: 'Ada', r: '11' }, { k: 'c', n: 'Tolu', r: '' }])
+  assert.deepEqual(now.map((p) => [p.k, p.r]), [['a', '110'], ['b', '1'], ['c', '']])
+})
+test('the class result counts people who met a topic, never robots', () => {
+  const qs = [{ topic: 'waves' }, { topic: 'heat' }, { topic: 'waves' }]
+  const m = classMissed(qs, [{ k: 'a', n: 'A', r: '110' }, { k: 'b', n: 'B', r: '101' }, { k: 'c', n: 'C', r: '1' }, { k: 'r', n: 'Robot', r: '000', bot: true }])
+  assert.deepEqual(m, [{ topic: 'heat', missed: 1, of: 2 }, { topic: 'waves', missed: 1, of: 3 }])
+})
+test('names keep Nigerian letters and lose markup', () => {
+  assert.equal(cleanName('  Ṣadé <b>Ọlá</b> '), 'Ṣadé bỌláb')
+  assert.equal(cleanName('x'.repeat(50)).length, 14)
 })

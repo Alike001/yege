@@ -12,6 +12,7 @@ import { Example } from './screens/Example'
 import { WhatJambAsks } from './screens/Asks'
 import { Mock } from './screens/Mock'
 import { Fix } from './screens/Fix'
+import { Race } from './screens/Race'
 import { Duel } from './screens/Duel'
 import { bytesToday, kb } from './lib/data'
 
@@ -45,6 +46,7 @@ export default function App() {
     }
   }, [])
   const screen = h.startsWith('/d/') ? <Duel code={h.slice(3)} />
+    : h.startsWith('/race') ? <Race key={h} code={h.slice(6).toLowerCase()} />
     : h.startsWith('/setup') ? <Setup next={h.slice(7)} />
     : h === '/practise' ? <Practise />
     : h.startsWith('/learn/') ? <Learn key={h} subject={h.split('/')[2]} topic={h.split('/')[3] ?? ''} />

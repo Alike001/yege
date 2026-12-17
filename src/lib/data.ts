@@ -1,5 +1,6 @@
 // Fetches subject pools once, keeps them on the phone (works with no data afterwards),
 // and counts every byte we download so the student can see how little data Yege uses.
+import { BROKEN } from '../../api/_clean.ts'
 import type { Pool, Q } from './types'
 
 const PKEY = (s: string) => `yege:pool:${s}`
@@ -47,7 +48,7 @@ export async function loadPool(subject: string): Promise<Pool> {
     // keep questions we already had, so offline practice keeps growing
     if (c) {
       const ids = new Set(p.questions.map((q) => q.id))
-      p.questions.push(...c.questions.filter((q) => !ids.has(q.id)).slice(0, 150))
+      p.questions.push(...c.questions.filter((q) => !ids.has(q.id) && !BROKEN.has(q.id)).slice(0, 150))
     }
     try {
       localStorage.setItem(PKEY(subject), JSON.stringify(p))
