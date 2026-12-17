@@ -44,13 +44,19 @@ export async function POST(request: Request) {
     const r = old && old.r.length > sent.length ? old.r : sent // answers are never taken back
     if (!old || old.r !== r || old.n !== n) {
       seats[me] = { n, r }
+      // Each player has a record nobody else writes. The slot is only a quick copy of those records,
+      // rebuilt from them on every save, then checked, because two phones can save at the same moment.
+      const own = (k: string) => `p:${id}:${k}`
+      await cache.set(own(me), seats[me], { ttl: TTL })
       const slot = slots[parseInt(me.slice(0, 2), 16) % SLOTS]
-      // Two phones saving together can overwrite each other, so look again and save again until it has stuck.
       for (let i = 0; i < 4; i++) {
         const now = ((await cache.get(slot)) ?? {}) as Record<string, Seat>
-        if (now[me]?.r === r && now[me].n === n) break
-        await cache.set(slot, { ...now, [me]: { n, r } }, { ttl: TTL })
-        await new Promise((z) => setTimeout(z, 60 + Math.random() * 140))
+        const keys = [...new Set([...Object.keys(now), me])]
+        const real = (await Promise.all(keys.map((k) => cache.get(own(k))))) as (Seat | null)[]
+        const next = Object.fromEntries(keys.map((k, j) => [k, real[j] ?? now[k] ?? seats[me]]))
+        if (keys.every((k) => now[k]?.r === next[k].r && now[k].n === next[k].n)) break
+        await cache.set(slot, next, { ttl: TTL })
+        await new Promise((z) => setTimeout(z, 80 + Math.random() * 160))
       }
     }
   }
