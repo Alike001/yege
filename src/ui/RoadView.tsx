@@ -45,7 +45,7 @@ export function RoadView({ pools, stats, target: chosen, onTarget, who, intro, c
           </div>
           <div>
             <div className="aim" role="group" aria-label="The score I want">
-              <span>Take me to</span>
+              <span>Target score</span>
               {TARGETS.map((t) => (
                 <button key={t} aria-pressed={t === target} disabled={t <= total} onClick={() => { onTarget(t); setN(0) }}>{t}</button>
               ))}
