@@ -5,7 +5,7 @@ import { Question } from '../ui/Quiz'
 import { Arrive } from '../ui/Road'
 import { Crowd, CrowdNote } from '../ui/Crowd'
 import { Keys } from '../ui/Keys'
-import { ofHundred } from '../lib/crowd'
+import { aboutOf, ofHundred } from '../lib/crowd'
 import { Calc } from '../ui/Calc'
 import { mockSet, scaled, type Item } from '../lib/engine'
 import { record, set, tickStreak, useSave } from '../lib/store'
@@ -99,6 +99,7 @@ function Desk({ pools }: { pools: Pool[] }) {
           ) : (
             <>
               <p>A full-screen exam hall: your 4 subjects, a clock, no answers until the end, and a score over 400.</p>
+              <p className="subj-line">Your subjects: <b>{s.subjects.map(label).join(', ')}</b> <a className="quiet" href="#/setup/mock">Change</a></p>
               <div className="go">
                 <button className="cta" onClick={() => begin('short')}>Short mock, 27 minutes</button>
                 <button className="quiet" onClick={() => begin('full')}>Full mock, 180 questions, 2 hours</button>
@@ -263,8 +264,18 @@ function Marked({ items, picks, size }: { items: Item[]; picks: Record<string, s
           </ul>
         </div>
         <div>
-          <h2>Ahead of about {ofHundred(total)} of every 100 candidates</h2>
-          <Crowd from={total} to={total} />
+          {total < 200 ? (
+            <>
+              <h2>At 200 you would be ahead of about {ofHundred(200)} of every 100 candidates</h2>
+              <p>This mock puts you ahead of {aboutOf(total)}. The green ones are the people you pass on the way to 200, and your corrections are the first step.</p>
+              <Crowd from={total} to={200} />
+            </>
+          ) : (
+            <>
+              <h2>Ahead of about {ofHundred(total)} of every 100 candidates</h2>
+              <Crowd from={total} to={total} />
+            </>
+          )}
           <CrowdNote />
         </div>
       </section>

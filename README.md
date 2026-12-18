@@ -22,7 +22,7 @@ Your estimated score is painted on a Lagos danfo. Each weak topic is a bus stop 
 |---|---|---|
 | ![The road, with the score on the bus and topics as stops](docs/road.png) | ![A 2-minute lesson on chords in a circle](docs/learn.png) | ![Full-screen mock exam with a clock](docs/hall.png) |
 
-1. **Find.** Answer 12 past questions, 3 from each of your 4 subjects. No sign-up. You get an estimated score out of 400.
+1. **Find.** Pick your course (18 shortcuts, with a link to JAMB's official course list) or your 4 subjects, then answer 12 past questions, 3 from each. No sign-up. You get an estimated score out of 400, and the road page shows in 3 steps how it is worked out.
 2. **See.** The shortest list of topics that takes you to 150, 200, 250 or 300, what each is worth, how many candidates it moves you past, and a timetable up to UTME (15 March 2027).
 3. **Learn and fix.** A 2-minute lesson for the 3 biggest topics in English, Maths, Physics and Chemistry, then past questions on it. Ten questions a day move the bus.
 
@@ -43,12 +43,12 @@ How it works: the race code decides the 10 questions, so everyone gets the same 
 
 ## It also has
 
-- **Exam hall:** 180 questions, 2 hours, 4 subjects, marked over 400. If the battery dies, you continue where you stopped. There is a 27-minute version too.
+- **Exam hall:** 180 questions, 2 hours, 4 subjects, marked over 400. If the battery dies, you continue where you stopped. There is a 27-minute version too. The calculator sits next to the question, as in the real CBT.
 - **8-key trainer:** JAMB's exam can be done with A, B, C, D, N, P, S and R. Students who have never used a computer learn them in a minute.
 - **Topics:** what JAMB asks in 12 subjects, shown as 100 answer-sheet bubbles.
 - **Corrections:** every question you miss comes back until you get it right twice.
 - **Explain am:** any answer explained in English, Pidgin, Yorùbá, Hausa or Igbo.
-- **Notes to questions:** photograph a page of notes and get 5 questions from it.
+- **Notes to questions:** photograph a page of notes and get 5 questions from it. A photo that is not study material (a screenshot, a selfie) is refused instead of turned into a quiz.
 - **Challenge a friend:** a WhatsApp link to a set you just finished. Nothing is stored on a server.
 - **Sounds and milestones:** a danfo horn for a right answer, air brakes for a wrong one, and a cheer when your estimate first passes 150, 200, 250 or 300. A Lagos bus conductor (an AI voice) cheers three right answers in a row, calms you after two wrong ones, and starts and ends each race. One tap turns sound off.
 - **Offline:** after the first download, lessons, practice and mocks work without data.
@@ -84,7 +84,7 @@ So the gain over well-mixed random practice is small, and largest for students w
 - "Ahead of 58 of every 100 candidates" is also an estimate. It uses UTME 2025 totals and assumes scores are spread evenly inside each published band ([`src/lib/crowd.ts`](src/lib/crowd.ts)).
 - ALOC's free plan does not tag every question by topic, so Gemini tagged 935 of them. On a check of 276 questions that ALOC had tagged itself, the two agreed on 232 (84%; English was lowest at 71%). The tags only choose which questions you practise. The topic shares are ALOC's own.
 - Explanations and questions made from notes are written by AI and can be wrong.
-- Some published answer keys are wrong. A second AI model answered 896 of our questions without seeing the key, and each of the 151 disagreements was then reviewed, also with AI help. 91 questions were removed: wrong key, two right answers, a formula that prints wrongly, or a missing picture ([`api/_broken.ts`](api/_broken.ts)). Questions with diagrams have not had this check, and some mistakes will remain.
+- Some published answer keys are wrong. A second AI model answered 896 of our questions without seeing the key, and each of the 151 disagreements was then reviewed, also with AI help. 91 questions were removed: wrong key, two right answers, a formula that prints wrongly, or a missing picture ([`api/_broken.ts`](api/_broken.ts)). Then each of the 23 questions with a picture was checked the same way and judged by hand: one picture did not belong to its question and was removed, and so was one whose picture link could never load. Some mistakes will remain.
 - Past questions come from scanned papers. Yege drops ones with a missing diagram or repeated options, but some typing errors remain.
 - JAMB's novel for 2027 is *Wounds to Wings*. No past questions exist for it, so Yege leaves out questions on older novels and tells students to read the book. Literature set books also change, and those questions are not filtered yet.
 

@@ -25,6 +25,7 @@ export function WhatJambAsks({ subject }: { subject: string }) {
         ))}
       </nav>
       <List key={sub} subject={sub} />
+      <a className="notes-nudge" href="#/snap"><b>Have your own notes?</b> Take a photo of a page and get 5 questions on it →</a>
     </div>
   )
 }

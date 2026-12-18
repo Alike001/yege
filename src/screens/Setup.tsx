@@ -4,14 +4,26 @@ import { get, set } from '../lib/store'
 import { ENGLISH, label, SUBJECTS } from '../lib/subjects'
 import { loadPool } from '../lib/data'
 
-// Common combinations, so most students finish this page in one tap.
-const COURSES: [string, string[]][] = [
-  ['Medicine', ['physics', 'chemistry', 'biology']],
-  ['Engineering', ['mathematics', 'physics', 'chemistry']],
-  ['Law', ['literature-in-english', 'government', 'crk']],
-  ['Accounting', ['mathematics', 'economics', 'accounting']],
-  ['Mass Comm', ['literature-in-english', 'government', 'economics']],
+// Common combinations, so most students finish this page in one tap. One usual choice per course, inside the 12 subjects
+// Yege has; many schools accept others. Checked against JAMB brochure summaries, 18 Dec 2026. The official list is IBASS.
+const P = 'physics', C = 'chemistry', B = 'biology', M = 'mathematics', E = 'economics', G = 'government', L = 'literature-in-english'
+const GROUPS: [string, [string, string[]][]][] = [
+  ['Sciences and health', [
+    ['Medicine', [P, C, B]], ['Nursing', [P, C, B]], ['Pharmacy', [P, C, B]], ['Medical Lab Science', [P, C, B]],
+    ['Microbiology', [B, C, P]], ['Agriculture', [C, B, M]],
+  ]],
+  ['Engineering and tech', [
+    ['Engineering', [M, P, C]], ['Computer Science', [M, P, C]], ['Architecture', [M, P, 'geography']],
+  ]],
+  ['Business and social sciences', [
+    ['Accounting', [M, E, 'accounting']], ['Business Admin', [M, E, 'commerce']], ['Economics', [M, E, G]],
+    ['Political Science', [G, E, L]], ['Mass Comm', [L, G, E]], ['International Relations', [E, L, G]],
+  ]],
+  ['Arts and law', [
+    ['Law', [L, G, 'crk']], ['English Studies', [L, G, 'crk']], ['Theatre Arts', [L, G, 'crk']],
+  ]],
 ]
+const IBASS = 'https://ibass.jamb.gov.ng/'
 
 // Long names do not fit a bus window on a small phone.
 const SHORT: Record<string, string> = { mathematics: 'Maths', government: 'Govt', 'literature-in-english': 'Lit', accounting: 'Accounts', commerce: 'Comm' , economics: 'Econs', geography: 'Geog' }
@@ -50,12 +62,20 @@ export function Setup({ next }: { next?: string }) {
       </div>
       <div>
         <h2>Pick by course</h2>
-        <div className="chips">
-          {COURSES.map(([name, slugs]) => (
-            <button key={name} className="chip" aria-pressed={slugs.every((x) => picked.includes(x))} onClick={() => take(slugs)}>{name}</button>
-          ))}
-        </div>
-        <p className="fine">Common choices, not official advice. Check your school’s requirement in the JAMB brochure.</p>
+        {GROUPS.map(([group, courses]) => (
+          <div key={group} className="course-group">
+            <h3>{group}</h3>
+            <div className="chips">
+              {courses.map(([name, slugs]) => (
+                <button key={name} className="chip" aria-pressed={slugs.every((x) => picked.includes(x))} onClick={() => take(slugs)}>{name}</button>
+              ))}
+            </div>
+          </div>
+        ))}
+        <p className="fine">
+          One common choice for each course. Schools differ, so check yours on JAMB’s own course list,{' '}
+          <a href={IBASS} target="_blank" rel="noreferrer">IBASS</a>. Course not here? Pick the subjects yourself below.
+        </p>
         <h2>Or pick them yourself</h2>
         <div className="tiles">
           {SUBJECTS.map((x) => (

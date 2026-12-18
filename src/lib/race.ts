@@ -48,6 +48,14 @@ const about = (): About => {
   }
 }
 
+/** Take a race off this phone's list. Classmates can still finish it; it is only gone from here. */
+export function forgetRace(id: string) {
+  localStorage.removeItem(RUN + id)
+  const m = about()
+  delete m[id]
+  localStorage.setItem(ABOUT, JSON.stringify(m))
+}
+
 export type Mine = { id: string; r: string; pc?: boolean; at: number }
 /** The races on this phone, newest first. Like the server, the phone forgets them after 3 days. */
 export function myRaces(now = Date.now()): Mine[] {

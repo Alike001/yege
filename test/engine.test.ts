@@ -1,3 +1,4 @@
+import { fixText } from '../src/lib/text.ts'
 import { broken } from '../api/_broken.ts'
 import { cleanName, codeFor, RACE_SUBJECTS, raceQuestions, raceSet, subjectsOf } from '../api/_race.ts'
 import { classMissed, merge } from '../src/lib/race.ts'
@@ -223,4 +224,11 @@ test('a mixed race has ten questions from all four subjects and never repeats a 
   assert.deepEqual(pools.map((p) => qs.filter((q) => q.subject === p.subject).length), [3, 3, 2, 2])
   assert.equal(new Set(qs.map((q) => `${q.subject}/${q.topic}`)).size, 10)
   assert.deepEqual(raceQuestions('mabcde', pools), qs)
+})
+
+test('question text: a "<" that is not a tag stays visible, and spreadsheet cell names are removed', () => {
+  assert.equal(fixText('If <PYU = 40°, find <XPY.'), 'If ∠PYU = 40°, find ∠XPY.')
+  assert.equal(fixText('3 < x <b>and</b> x<y'), '3 &lt; x <b>and</b> x&lt;y')
+  assert.equal(fixText('car maintenance, gift+B10s(g) and some B28miscellaneous (m)'), 'car maintenance, gifts(g) and some miscellaneous (m)')
+  assert.equal(fixText('H<sub>2</sub>O and vitamin B12 and <i>x</i>'), 'H<sub>2</sub>O and vitamin B12 and <i>x</i>')
 })

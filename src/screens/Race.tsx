@@ -6,7 +6,7 @@ import { Explain, Question, Quiz } from '../ui/Quiz'
 import { Html } from '../ui/Html'
 import { say } from '../lib/voice'
 import { lessonFor } from '../lib/lessons'
-import { bots, classMissed, hardest, keepLast, keepRun, keepStart, lastRun, merge, myRaces, myRun, named, newCode, robotRace, RACE_SIZE, right, startDriving, startedAt, stopDriving, subjectsOf, sync, topicKey, type Player, type RaceQs } from '../lib/race'
+import { forgetRace, bots, classMissed, hardest, keepLast, keepRun, keepStart, lastRun, merge, myRaces, myRun, named, newCode, robotRace, RACE_SIZE, right, startDriving, startedAt, stopDriving, subjectsOf, sync, topicKey, type Player, type RaceQs } from '../lib/race'
 import { ENGLISH, label, SUBJECTS } from '../lib/subjects'
 import { get, record, set, tickStreak, useSave } from '../lib/store'
 
@@ -52,7 +52,7 @@ function Start() {
   const [name, setName] = useState(s.name)
   const [naming, setNaming] = useState(!s.name)
   const [choosing, setChoosing] = useState(!s.raceWith) // last time's subjects are ready, so a new race is one tap
-  const [mine] = useState(() => myRaces())
+  const [mine, setMine] = useState(() => myRaces())
   const short = mixed ? 4 - picked.length : 0
   const mix = (on: boolean) => {
     setMixed(on)
@@ -75,7 +75,7 @@ function Start() {
         <p className="big">One link, the same 10 past questions for everybody. Every right answer drives your bus. At the end, see the topic your class misses most.</p>
       </div>
       <div className="race-form">
-        {mine.length > 0 && <Mine races={mine} />}
+        {mine.length > 0 && <Mine races={mine} remove={(id) => { forgetRace(id); setMine(myRaces()) }} />}
         <form className="card" onSubmit={(e) => { e.preventDefault(); start() }}>
           {mine.length > 0 && <h2>New race</h2>}
           {naming ? <Name value={name} onName={setName} /> : <p className="driver">Your bus: <b>{name}</b> <button type="button" className="quiet" onClick={() => setNaming(true)}>Change</button></p>}
@@ -110,7 +110,7 @@ function Start() {
 }
 
 /** Every race this student is in, so going back never loses one. */
-function Mine({ races }: { races: ReturnType<typeof myRaces> }) {
+function Mine({ races, remove }: { races: ReturnType<typeof myRaces>; remove: (id: string) => void }) {
   const [all, setAll] = useState(false)
   return (
     <section className="mine">
@@ -125,6 +125,7 @@ function Mine({ races }: { races: ReturnType<typeof myRaces> }) {
                 <em>{m.r.length >= RACE_SIZE ? 'See result' : m.r ? 'Carry on' : 'Open'}</em>
                 <span>{m.r.length >= RACE_SIZE ? `${right(m.r)} of ${RACE_SIZE} right` : m.r ? `${m.r.length} of ${RACE_SIZE} answered` : 'Not started'}, code {m.id}</span>
               </a>
+              <button className="quiet drop" aria-label={`Remove race ${m.id} from my list`} onClick={() => remove(m.id)}>Remove</button>
             </li>
           )
         })}

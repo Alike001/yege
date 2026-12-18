@@ -1,6 +1,6 @@
 import { useState } from 'react'
 // The JAMB CBT has an on-screen calculator; so do we.
-export function Calc() {
+export function Calc({ close }: { close?: () => void }) {
   const [d, setD] = useState('')
   const press = (k: string) => {
     if (k === 'C') return setD('')
@@ -21,6 +21,7 @@ export function Calc() {
   const keys = ['C', '⌫', '√(', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '(', ')']
   return (
     <div className="calc" role="group" aria-label="Calculator">
+      {close && <div className="calc-top"><b>Calculator</b><button type="button" className="quiet" onClick={close}>Close</button></div>}
       <div className="disp" aria-live="polite">{d || '0'}</div>
       {keys.map((k) => (
         <button key={k} type="button" onClick={() => press(k)}>{k}</button>

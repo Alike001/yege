@@ -84,8 +84,8 @@ export function Home() {
           </Faq>
           <Faq q="Are the answers right?">
             We checked. A second AI answered 896 of the questions without seeing the answer key, and we went through all 151 times it disagreed.
-            91 questions had a wrong key or could not be answered as printed, so Yege no longer shows them. Questions with diagrams are not checked
-            yet. If one looks wrong while you practise, tap “Bad question? Remove it” and it will not count.
+            91 questions had a wrong key or could not be answered as printed, so Yege no longer shows them. We also checked every question that has a picture,
+            and removed one whose picture did not belong to it. If one looks wrong while you practise, tap “Bad question? Remove it” and it will not count.
           </Faq>
           <Faq q="Is this better than random practice?">
             On 6,000 simulated students (not real ones), Yege’s order gained a little more than random questions and much more than giving

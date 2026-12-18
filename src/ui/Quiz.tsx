@@ -89,6 +89,7 @@ export function Quiz({ items, topicLabel, onAnswer, onDone, top, road, from = 0,
             {q.year > 1990 ? `, JAMB ${q.year}` : ''}
           </p>
           <Question q={q} />
+          {calc && <Calc close={() => setCalc(false)} />}
         </div>
         <div className="answer">
           <ul className="opts" role="list">
@@ -120,14 +121,13 @@ export function Quiz({ items, topicLabel, onAnswer, onDone, top, road, from = 0,
             </button>
           </div>
           <div className="tools">
-            <button className="quiet" onClick={() => setCalc(!calc)}>{calc ? 'Hide calculator' : 'Calculator'}</button>
+            <button className="quiet" aria-pressed={calc} onClick={() => setCalc(!calc)}>{calc ? 'Hide calculator' : 'Calculator'}</button>
             <button className="quiet" aria-pressed={!mute} onClick={() => set({ mute: !mute })}>{mute ? 'Sound is off' : 'Sound is on'}</button>
             {done && canReport && (bad.has(q.id)
               ? <span>Removed. It will not count.</span>
               : <button className="quiet" onClick={() => { reject(q.id); setBad(new Set(bad).add(q.id)) }}>Bad question? Remove it</button>)}
             <span className="kbd"><kbd>A</kbd> to <kbd>D</kbd> choose, <kbd>N</kbd> next</span>
           </div>
-          {calc && <Calc />}
         </div>
       </div>
     </div>

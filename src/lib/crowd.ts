@@ -30,6 +30,8 @@ export const behind = (score: number) =>
   BANDS.reduce((a, [from, to, n]) => a + n * Math.min(1, Math.max(0, (score - from) / (to - from))), 0)
 /** The same, out of every 100 candidates. Never 100: somebody is always ahead. */
 export const ofHundred = (score: number) => Math.min(99, Math.round((behind(score) / CROWD) * 100))
+/** "about 58", or "fewer than 1" rather than a cold "0". */
+export const aboutOf = (score: number) => (ofHundred(score) < 1 ? 'fewer than 1' : `about ${ofHundred(score)}`)
 /** Candidates passed when a score goes from a to b, rounded so it does not look more exact than it is. */
 export const passed = (a: number, b: number) => {
   const n = Math.max(0, behind(b) - behind(a))

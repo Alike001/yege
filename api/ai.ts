@@ -38,6 +38,12 @@ const QUIZ_SCHEMA = {
   },
   required: ['topic', 'questions'],
 }
+// For a photo: first say whether it is study material at all, so a selfie or a screenshot never becomes a quiz.
+const SNAP_SCHEMA = {
+  ...QUIZ_SCHEMA,
+  properties: { kind: { type: 'STRING', enum: ['notes', 'not_notes', 'unreadable'] }, ...QUIZ_SCHEMA.properties },
+  required: ['kind', 'topic', 'questions'],
+}
 
 async function gemini(parts: unknown[], generationConfig: Record<string, unknown>) {
   const key = process.env.GEMINI_API_KEY
@@ -98,17 +104,23 @@ export async function POST(request: Request) {
       const img = String(body.image || '')
       if (!img || img.length > 4_000_000) return json({ error: 'image missing or too big' }, 400)
       const prompt =
-        `This is a photo of a Nigerian secondary-school student's notes or textbook page${body.subject ? ` (${body.subject})` : ''}. ` +
+        `First set "kind". "notes" ONLY if the photo shows handwritten or printed study material for a school subject ` +
+        `(a notebook page, textbook page, past-question paper, or board with lesson notes). ` +
+        `Screenshots of apps or websites, user-interface icons, people, objects, memes and adverts are "not_notes". ` +
+        `Study material too blurry or dark to read is "unreadable". If kind is not "notes", return an empty questions array and stop. ` +
+        `Otherwise: this is a photo of a Nigerian secondary-school student's notes or textbook page${body.subject ? ` (${body.subject})` : ''}. ` +
         `Write 5 JAMB-style multiple-choice questions that test ONLY facts in the photo. ` +
         `One correct option each, three believable wrong options, mix the position of the right answer. ` +
         `"why" = one short sentence a 16-year-old understands. "topic" = 2-4 word title for the page. ` +
         `If the photo has no readable study notes, return an empty questions array.`
       const text = await gemini([{ inline_data: { mime_type: 'image/jpeg', data: img } }, { text: prompt }], {
         responseMimeType: 'application/json',
-        responseSchema: QUIZ_SCHEMA,
-        thinkingConfig: { thinkingLevel: 'minimal' },
+        responseSchema: SNAP_SCHEMA,
+        thinkingConfig: { thinkingLevel: 'low' },
       })
-      return json(JSON.parse(text))
+      const r = JSON.parse(text)
+      if (r.kind !== 'notes') r.questions = []
+      return json(r)
     }
     return json({ error: 'unknown mode' }, 400)
   } catch (e: any) {

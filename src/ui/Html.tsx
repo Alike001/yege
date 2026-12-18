@@ -2,8 +2,9 @@
 const OK = new Set(
   'b i u em strong sup sub br p span small math mi mo mn ms mtext msup msub msubsup mfrac mrow msqrt mroot mover munder mspace mtable mtr mtd'.split(' '),
 )
+import { fixText } from '../lib/text'
 function clean(html: string) {
-  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html')
+  const doc = new DOMParser().parseFromString(`<div>${fixText(html)}</div>`, 'text/html')
   const walk = (el: Element) => {
     for (const c of [...el.children]) {
       walk(c)
@@ -22,4 +23,4 @@ export function Html({ html, as: Tag = 'div', className }: { html: string; as?: 
   if (h == null) cache.set(html, (h = clean(html)))
   return <Tag className={className} dangerouslySetInnerHTML={{ __html: h }} />
 }
-export const plain = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')
+export const plain = (html: string) => fixText(html).replace(/&lt;/g, '<').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')

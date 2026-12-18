@@ -25,13 +25,27 @@ export function Practise() {
           </div>
         )}
       </div>
-      <ul className="lines">
-        <li><a href="#/race"><b>Race your class</b><span>One WhatsApp link. Everybody gets the same 10 questions</span><em>10 questions</em></a></li>
-        <li><a href="#/fix"><b>Corrections</b><span>Questions you missed come back until you get them right twice</span><em>{waiting ? `${waiting} waiting` : 'None yet'}</em></a></li>
-        <li><a href="#/asks"><b>One topic</b><span>Choose a topic. The biggest ones have a 2-minute lesson</span><em>5 questions</em></a></li>
-        <li><a href="#/snap"><b>My notes</b><span>Snap a page of your notes and get questions from it</span><em>5 questions</em></a></li>
+      <h2 className="ways-h">More ways to practise</h2>
+      <ul className="ways" role="list">
+        <Way to="/snap" icon="M4 8 h3 l2 -3 h6 l2 3 h3 v11 H4 Z M12 17 a4 4 0 1 0 -.01 0" name="My notes" what="Take a photo of your notebook or textbook. Get 5 questions on it." size="5 questions, needs data" />
+        <Way to="/fix" icon="M4 12 a8 8 0 1 0 3 -6.2 M4 4 v5 h5" name="Corrections" what="The questions you missed, until you get each one right twice." size={waiting ? `${waiting} waiting` : 'None yet'} />
+        <Way to="/asks" icon="M5 20 V11 M12 20 V4 M19 20 v-6" name="One topic" what="Pick any topic. The biggest ones start with a 2-minute lesson." size="5 questions" />
+        <Way to="/race" icon="M5 21 V4 M5 4 h13 l-3 4.5 l3 4.5 H5" name="Race your class" what="One WhatsApp link. Everybody answers the same 10 questions." size="10 questions" />
       </ul>
     </div>
+  )
+}
+
+function Way({ to, icon, name, what, size }: { to: string; icon: string; name: string; what: string; size: string }) {
+  return (
+    <li>
+      <a href={`#${to}`}>
+        <svg viewBox="0 0 24 24" aria-hidden><path d={icon} /></svg>
+        <b>{name}</b>
+        <span>{what}</span>
+        <em>{size} →</em>
+      </a>
+    </li>
   )
 }
 

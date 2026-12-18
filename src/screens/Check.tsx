@@ -5,7 +5,7 @@ import { Arrive } from '../ui/Road'
 import { Crowd, CrowdNote } from '../ui/Crowd'
 import { record, set, tickStreak, useSave } from '../lib/store'
 import { checkSet, aimFor, estimateAll, pathTo, type Item } from '../lib/engine'
-import { ofHundred } from '../lib/crowd'
+import { aboutOf, ofHundred } from '../lib/crowd'
 import type { Answer, Pool } from '../lib/types'
 
 export function Check() {
@@ -59,7 +59,7 @@ function Run({ pools }: { pools: Pool[] }) {
       </Arrive>
       <section className="wrap page">
         <h2>Reach {target} and you are ahead of about {ofHundred(target)} of every 100 candidates</h2>
-        <p>Today it is about {ofHundred(total)}. The green ones are the people you would pass.</p>
+        <p>Today it is {aboutOf(total)}. The green ones are the people you would pass.</p>
         <Crowd from={total} to={target} />
         <CrowdNote />
         <p>This is a first estimate from {items.length} answers. It gets sharper as you practise.</p>

@@ -24,7 +24,7 @@ async function shrink(file: Blob): Promise<string> {
   }
 }
 
-type Res = { topic: string; questions: { q: string; options: Record<string, string>; answer: string; why: string }[] }
+type Res = { kind?: 'notes' | 'not_notes' | 'unreadable'; topic: string; questions: { q: string; options: Record<string, string>; answer: string; why: string }[] }
 
 // AI text is plain text, but the question card renders HTML, so escape it.
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -43,6 +43,7 @@ export function Snap() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ mode: 'snap', image }),
       })
+      if (r.kind === 'not_notes') return setSt({ err: 'That photo does not look like study notes. Snap a page from your notebook, textbook or a past-question paper.' })
       if (!r.questions?.length) return setSt({ err: 'We could not read any notes in that photo. Try again in brighter light, with the page flat.' })
       setSt({
         topic: r.topic,

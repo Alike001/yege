@@ -4,7 +4,7 @@
 
 import { getCache } from '@vercel/functions'
 import { TAGS } from './_tags.js'
-import { broken } from './_broken.js'
+import { broken, usable } from './_broken.js'
 import { normalize, type Q, type RawQ } from './_clean.js'
 
 const ALOC = 'https://dev.aloc.com.ng/api/v1'
@@ -68,7 +68,7 @@ export async function GET(request: Request) {
   if (hit) {
     // The saved set may be older than our list of broken questions.
     const p = JSON.parse(hit)
-    return raw(JSON.stringify({ ...p, questions: p.questions.filter((q: Q) => !broken(q.id)) }))
+    return raw(JSON.stringify({ ...p, questions: p.questions.filter(usable) }))
   }
 
   const key = process.env.ALOC_API_KEY

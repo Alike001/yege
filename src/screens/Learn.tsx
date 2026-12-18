@@ -47,6 +47,7 @@ function Teach({ lesson: l, name, subject, onDone }: { lesson: Lesson; name: str
         {all ? <button className="cta" onClick={onDone}>Try 5 past questions</button>
           : <button className="cta" onClick={() => setN(n + 1)}>{n === 0 ? 'Show the first step' : n < l.steps.length ? 'Next step' : 'Show the answer'}</button>}
         {!all && <button className="quiet" onClick={onDone}>Skip to the questions</button>}
+        {all && <a className="quiet" href="#/snap">Or get questions from my own notes</a>}
       </div>
     </div>
   )
