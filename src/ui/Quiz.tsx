@@ -8,6 +8,7 @@ import { getJSON } from '../lib/data'
 import type { Item } from '../lib/engine'
 import type { Answer } from '../lib/types'
 import { brake, horn } from '../lib/sound'
+import { say, streak } from '../lib/voice'
 
 type Props = {
   items: Item[]
@@ -41,6 +42,10 @@ export function Quiz({ items, topicLabel, onAnswer, onDone, top, road, from = 0,
       setAnswers(next)
       if (a.correct) horn()
       else brake()
+      // Praise three right in a row; after two wrong in a row, a calm word instead of silence.
+      const run = streak(next.filter(Boolean).map((x) => x.correct))
+      if (a.correct && run % 3 === 0) say('sharp', 300)
+      if (!a.correct && run === 2) say('calm', 350)
       onAnswer?.(a)
     },
     [answers, i, q, it, onAnswer],

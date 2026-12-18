@@ -3,6 +3,7 @@ import { Count, N, usePools, useFocus, Waiting } from '../ui/bits'
 import { Quiz } from '../ui/Quiz'
 import { Arrive } from '../ui/Road'
 import { horn } from '../lib/sound'
+import { say } from '../lib/voice'
 import { get, record, set, tickStreak, useSave } from '../lib/store'
 import { aimFor, estimateAll, todaySet, type Item } from '../lib/engine'
 import { passed } from '../lib/crowd'
@@ -33,6 +34,7 @@ function Ask({ items, pools, start, onDone }: { items: Item[]; pools: Pool[]; st
     if (!mark) return
     setHit({ mark, at: total })
     horn(3)
+    if (mark >= 200) say(`p${mark}` as 'p200', 900)
   }, [total, start])
   return (
     <Quiz

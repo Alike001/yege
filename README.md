@@ -50,7 +50,7 @@ How it works: the race code decides the 10 questions, so everyone gets the same 
 - **Explain am:** any answer explained in English, Pidgin, Yorùbá, Hausa or Igbo.
 - **Notes to questions:** photograph a page of notes and get 5 questions from it.
 - **Challenge a friend:** a WhatsApp link to a set you just finished. Nothing is stored on a server.
-- **Sounds and milestones:** a danfo horn for a right answer, air brakes for a wrong one, and a cheer when your estimate first passes 150, 200, 250 or 300. One tap turns sound off.
+- **Sounds and milestones:** a danfo horn for a right answer, air brakes for a wrong one, and a cheer when your estimate first passes 150, 200, 250 or 300. A Lagos bus conductor (an AI voice) cheers three right answers in a row, calms you after two wrong ones, and starts and ends each race. One tap turns sound off.
 - **Offline:** after the first download, lessons, practice and mocks work without data.
 
 ## How the score works
@@ -142,6 +142,6 @@ To test offline, run `pnpm build && pnpm preview`, or use the live site: load it
 
 ## Built with
 
-React, TypeScript, Vite, vite-plugin-pwa, Vercel Functions, [ALOC Station](https://aloc.com.ng) for past questions, Google Gemini Flash-Lite for explanations, notes and topic tagging. Lettering is [Danfo](https://github.com/Afrotype/danfo) by Afrotype and text is [Onest](https://fonts.google.com/specimen/Onest), both under the SIL Open Font License.
+React, TypeScript, Vite, vite-plugin-pwa, Vercel Functions, [ALOC Station](https://aloc.com.ng) for past questions, Google Gemini Flash-Lite for explanations, notes and topic tagging, and Gemini's speech model for the conductor's voice (a voice designed from a written description, not a real person; the lines are kept as small files in `public/voice`). Lettering is [Danfo](https://github.com/Afrotype/danfo) by Afrotype and text is [Onest](https://fonts.google.com/specimen/Onest), both under the SIL Open Font License.
 
 Yege is not affiliated with JAMB.

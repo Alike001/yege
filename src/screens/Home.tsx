@@ -80,7 +80,12 @@ export function Home() {
           </Faq>
           <Faq q="Where do the questions come from?">
             JAMB past papers collected by <a href="https://aloc.com.ng" target="_blank" rel="noreferrer">ALOC Station</a>. Subjects: English, {SUBJECTS.map((x) => x.label).join(', ')}.
-            We leave out questions on old set novels. The 2027 novel is Wounds to Wings, so read it.
+            We leave out questions on old set novels, The 2027 novel is Wounds to Wings, so read it. The bus conductor’s voice is made by AI.
+          </Faq>
+          <Faq q="Are the answers right?">
+            We checked. A second AI answered 896 of the questions without seeing the answer key, and we went through all 151 times it disagreed.
+            91 questions had a wrong key or could not be answered as printed, so Yege no longer shows them. Questions with diagrams are not checked
+            yet. If one looks wrong to you, tap “Bad question? Remove it” and it will not count.
           </Faq>
           <Faq q="Is this better than random practice?">
             On 6,000 simulated students (not real ones), Yege’s order gained a little more than random questions and much more than giving
@@ -122,7 +127,7 @@ function Ride({ start, checked }: { start: string; checked: boolean }) {
       <div className="wrap ride-grid">
         <div className="ride-say">
           <h1>Find the topics that will raise your JAMB score</h1>
-          <p>Real past questions show where you lose marks. Yege teaches you the biggest ones first. Free, no sign-up, works offline.</p>
+          <p>Real past questions show where you lose marks. Yege puts the biggest ones first. Free, no sign-up, works offline.</p>
           <div className="go">
             <a className="btn ghost" href={start}>{checked ? 'Back to my road' : 'Find my marks'}</a>
             <a className="quiet" href="#/race">Race your class</a>

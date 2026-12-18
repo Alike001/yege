@@ -55,7 +55,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+          globPatterns: ['**/*.{js,css,html,svg,woff2,m4a}'],
           navigateFallbackDenylist: [/^\/api/],
           runtimeCaching: [
             {

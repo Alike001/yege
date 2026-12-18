@@ -4,6 +4,7 @@ import { Lanes } from '../ui/Lanes'
 import { Qr } from '../ui/Qr'
 import { Explain, Question, Quiz } from '../ui/Quiz'
 import { Html } from '../ui/Html'
+import { say } from '../lib/voice'
 import { lessonFor } from '../lib/lessons'
 import { bots, classMissed, hardest, keepLast, keepRun, keepStart, lastRun, merge, myRaces, myRun, named, newCode, robotRace, RACE_SIZE, right, startDriving, startedAt, stopDriving, subjectsOf, sync, topicKey, type Player, type RaceQs } from '../lib/race'
 import { ENGLISH, label, SUBJECTS } from '../lib/subjects'
@@ -223,6 +224,7 @@ function Run({ id, pc, driving }: { id: string; pc: boolean; driving: boolean })
       keepStart(id)
       setT0(Date.now())
     }
+    if (!run) say('go')
     startDriving(id, pc)
   }
 
@@ -250,7 +252,7 @@ function Run({ id, pc, driving }: { id: string; pc: boolean; driving: boolean })
 
   const done = run.length >= RACE_SIZE
   if (joined && asking.current)
-    return <Drive race={race} run={run} players={players} me={me} onAnswer={answer} onDone={() => { tickStreak(); stopDriving() }} />
+    return <Drive race={race} run={run} players={players} me={me} onAnswer={answer} onDone={() => { tickStreak(); say('done'); stopDriving() }} />
   if (done) return <Finish id={id} pc={pc} race={race} run={run} players={players} me={me} />
 
   const what = race.subjects.length > 1 ? 'mixed' : label(race.subjects[0])
@@ -263,7 +265,7 @@ function Run({ id, pc, driving }: { id: string; pc: boolean; driving: boolean })
         {joined ? (
           <>
             <p className="big">
-              {run ? `You have answered ${run.length} of ${RACE_SIZE}. Your place is kept.` : pc ? `${last ? 'Three robots and your own last run are' : 'Three robots, played by the computer, are'} waiting. They start when you start.` : 'Send the link, then start. Nobody needs to wait: friends can join any time in the next 3 days.'}
+              {run ? `You have answered ${run.length} of ${RACE_SIZE}. Your place is kept.` : pc ? `${last ? 'Three robots and your own last run are' : 'Three robots, played by the computer, are'} waiting. They start when you start.` : 'Send the link, then start. Nobody needs to wait: the race stays open for up to 3 days, so friends can join later.'}
             </p>
             {!pc && <Invite id={id} subjects={race.subjects} />}
             <button className="cta wide" onClick={drive}>{run ? 'Carry on' : 'Start driving'}</button>
