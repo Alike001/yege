@@ -23,6 +23,26 @@ const GROUPS: [string, [string, string[]][]][] = [
     ['Law', [L, G, 'crk']], ['English Studies', [L, G, 'crk']], ['Theatre Arts', [L, G, 'crk']],
   ]],
 ]
+// More courses for the search box. Same rule: one usual choice inside the 12 subjects Yege has. Courses that need a subject
+// Yege does not have (Agricultural Science, Fine Art, French, History, Music, Arabic, Nigerian languages) are left out.
+const Geo = 'geography', Com = 'commerce', Acc = 'accounting', Crk = 'crk'
+const MORE: [string, string[]][] = [
+  ['Dentistry', [P, C, B]], ['Physiotherapy', [P, C, B]], ['Radiography', [P, C, B]], ['Anatomy', [B, C, P]], ['Physiology', [B, C, P]],
+  ['Veterinary Medicine', [P, C, B]], ['Medical Rehabilitation', [P, C, B]], ['Biochemistry', [B, C, P]], ['Biological Sciences', [B, C, P]],
+  ['Botany', [B, C, P]], ['Zoology', [B, C, P]], ['Chemistry', [C, P, M]], ['Industrial Chemistry', [C, M, P]], ['Physics', [P, M, C]],
+  ['Mathematics', [M, P, C]], ['Statistics', [M, E, P]], ['Geology', [C, P, M]], ['Agricultural Economics', [C, B, M]],
+  ['Animal Science', [C, B, M]], ['Crop Science', [C, B, M]], ['Soil Science', [C, B, M]], ['Forestry', [C, B, M]], ['Fisheries', [C, B, P]],
+  ['Civil Engineering', [M, P, C]], ['Mechanical Engineering', [M, P, C]], ['Electrical Engineering', [M, P, C]], ['Chemical Engineering', [M, P, C]],
+  ['Computer Engineering', [M, P, C]], ['Petroleum Engineering', [M, P, C]], ['Agricultural Engineering', [M, P, C]], ['Marine Engineering', [M, P, C]],
+  ['Building', [M, P, C]], ['Quantity Surveying', [M, P, E]], ['Surveying and Geoinformatics', [M, P, Geo]], ['Urban and Regional Planning', [M, Geo, E]],
+  ['Estate Management', [M, E, Geo]], ['Banking and Finance', [M, E, Com]], ['Marketing', [M, E, Com]], ['Insurance', [M, E, Com]],
+  ['Public Administration', [G, E, L]], ['Sociology', [G, E, L]], ['Psychology', [G, E, L]], ['Criminology', [E, G, L]],
+  ['Human Resource Management', [E, G, M]], ['Industrial Relations', [M, E, G]], ['Social Work', [M, E, G]], ['Geography', [Geo, E, G]],
+  ['Library Science', [L, G, E]], ['Tourism', [M, E, Geo]], ['Demography', [M, E, Geo]], ['Linguistics', [L, G, Crk]],
+  ['Religious Studies', [Crk, L, G]], ['Philosophy', [G, L, Crk]], ['History and International Studies', [G, L, Crk]],
+  ['Business Education', [M, E, Com]], ['Accounting Education', [M, E, Acc]],
+]
+const ALL_COURSES = [...GROUPS.flatMap(([, c]) => c), ...MORE]
 const IBASS = 'https://ibass.jamb.gov.ng/'
 
 // Long names do not fit a bus window on a small phone.
@@ -31,12 +51,19 @@ const SHORT: Record<string, string> = { mathematics: 'Maths', government: 'Govt'
 export function Setup({ next }: { next?: string }) {
   const s = get()
   const [picked, setPicked] = useState<string[]>(s.subjects.filter((x) => x !== ENGLISH))
+  const [course, setCourse] = useState('')
+  const [find, setFind] = useState('')
+  const found = find.trim().length > 1 ? ALL_COURSES.filter(([n]) => n.toLowerCase().includes(find.trim().toLowerCase())).slice(0, 12) : null
+  const chip = ([name, slugs]: [string, string[]]) => (
+    <button key={name} className="chip" aria-pressed={course === name && slugs.every((x) => picked.includes(x))} onClick={() => { setCourse(name); take(slugs) }}>{name}</button>
+  )
   const left = 3 - picked.length
   const take = (slugs: string[]) => {
     slugs.forEach((x) => loadPool(x).catch(() => {})) // start downloading while they choose
     setPicked(slugs)
   }
   const toggle = (slug: string) => {
+    setCourse('')
     if (picked.includes(slug)) return setPicked(picked.filter((x) => x !== slug))
     if (left > 0) take([...picked, slug])
   }
@@ -62,19 +89,19 @@ export function Setup({ next }: { next?: string }) {
       </div>
       <div>
         <h2>Pick by course</h2>
-        {GROUPS.map(([group, courses]) => (
+        <input className="field course-find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={`Search ${ALL_COURSES.length} courses, e.g. Nursing`} aria-label="Search courses" />
+        {found ? (
+          found.length ? <div className="chips">{found.map(chip)}</div>
+            : <p className="fine">“{find.trim()}” is not in our list. Check its subjects on <a href={IBASS} target="_blank" rel="noreferrer">IBASS</a>, JAMB’s official course list, then pick them below.</p>
+        ) : GROUPS.map(([group, courses]) => (
           <div key={group} className="course-group">
             <h3>{group}</h3>
-            <div className="chips">
-              {courses.map(([name, slugs]) => (
-                <button key={name} className="chip" aria-pressed={slugs.every((x) => picked.includes(x))} onClick={() => take(slugs)}>{name}</button>
-              ))}
-            </div>
+            <div className="chips">{courses.map(chip)}</div>
           </div>
         ))}
         <p className="fine">
-          One common choice for each course. Schools differ, so check yours on JAMB’s own course list,{' '}
-          <a href={IBASS} target="_blank" rel="noreferrer">IBASS</a>. Course not here? Pick the subjects yourself below.
+          Popular courses, not every course JAMB offers. Each sets one common subject choice, and schools differ, so confirm yours on{' '}
+          <a href={IBASS} target="_blank" rel="noreferrer">IBASS</a>, JAMB’s official course list.
         </p>
         <h2>Or pick them yourself</h2>
         <div className="tiles">

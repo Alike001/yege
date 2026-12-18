@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { N, useFocus, Waiting } from '../ui/bits'
 import { Quiz } from '../ui/Quiz'
 import { getJSON } from '../lib/data'
@@ -60,6 +60,12 @@ export function Snap() {
     }
   }
 
+  // A problem message goes away on its own after a few seconds.
+  useEffect(() => {
+    if (!st.err) return
+    const t = setTimeout(() => setSt((x) => (x.err === st.err ? { ...x, err: undefined } : x)), 7000)
+    return () => clearTimeout(t)
+  }, [st.err])
   if (st.busy) return <Waiting text="Reading your notes and writing 5 questions. About 10 seconds…" />
   if (st.done)
     return (

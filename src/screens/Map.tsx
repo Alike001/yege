@@ -1,10 +1,9 @@
-import { go, usePools, Waiting } from '../ui/bits'
-import { reset, set, useSave } from '../lib/store'
+import { usePools, Waiting } from '../ui/bits'
+import { set, useSave } from '../lib/store'
 import { aimFor, estimateAll, pathTo } from '../lib/engine'
 import { ShareSlip } from '../ui/ShareSlip'
 import { RoadView } from '../ui/RoadView'
 import { Road } from '../ui/Road'
-import { label, LANGS } from '../lib/subjects'
 
 export function MyRoad() {
   const s = useSave()
@@ -43,41 +42,8 @@ export function MyRoad() {
           </p>
         </div>
       </section>
-      <Settings />
+      <section className="wrap settings-link"><a href="#/settings">Settings: your subjects, explanation language, sound →</a></section>
     </>
-  )
-}
-
-/** Everything you can change, in plain sight. */
-function Settings() {
-  const s = useSave()
-  return (
-    <section className="wrap settings" aria-labelledby="settings">
-      <h2 id="settings">Settings</h2>
-      <ul className="rows">
-        <li>
-          <div><b>Your subjects</b><span>{s.subjects.map(label).join(', ')}</span></div>
-          <a className="btn ghost" href="#/setup">Change</a>
-        </li>
-        <li>
-          <div><b>Explain answers in</b><span>When you tap “Explain am” after an answer</span></div>
-          <div className="seg" role="group" aria-label="Language">
-            {LANGS.map((l) => <button key={l.id} aria-pressed={s.lang === l.id} onClick={() => set({ lang: l.id })}>{l.label}</button>)}
-          </div>
-        </li>
-        <li>
-          <div><b>Sound and voice</b><span>The horn, the brakes and the conductor’s voice</span></div>
-          <div className="seg" role="group" aria-label="Sound">
-            <button aria-pressed={!s.mute} onClick={() => set({ mute: false })}>On</button>
-            <button aria-pressed={!!s.mute} onClick={() => set({ mute: true })}>Off</button>
-          </div>
-        </li>
-        <li>
-          <div><b>Start again from zero</b><span>Deletes your answers and score on this phone. It cannot be undone.</span></div>
-          <button className="btn ghost danger" onClick={() => { if (confirm('Delete your answers and start again?')) { reset(); go('/') } }}>Start again</button>
-        </li>
-      </ul>
-    </section>
   )
 }
 

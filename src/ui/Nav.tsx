@@ -30,6 +30,9 @@ export function Nav({ at }: { at: string }) {
         {at.startsWith('/race/')
           ? <button className="leave quiet" onClick={stopDriving}>Back to the race</button>
           : <a className="leave quiet" href={s.checked ? '#/map' : '#/'}>Stop and leave</a>}
+        <a className="gear" href="#/settings" aria-label="Settings" title="Settings" aria-current={first === 'settings' ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden><path d="M12 15.5 a3.5 3.5 0 1 0 -.01 0 M19.4 15 a1.7 1.7 0 0 0 .3 1.8 l.1 .1 a2 2 0 1 1 -2.8 2.8 l-.1 -.1 a1.7 1.7 0 0 0 -1.8 -.3 a1.7 1.7 0 0 0 -1 1.5 V21 a2 2 0 1 1 -4 0 v-.1 a1.7 1.7 0 0 0 -1.1 -1.5 a1.7 1.7 0 0 0 -1.8 .3 l-.1 .1 a2 2 0 1 1 -2.8 -2.8 l.1 -.1 a1.7 1.7 0 0 0 .3 -1.8 a1.7 1.7 0 0 0 -1.5 -1 H3 a2 2 0 1 1 0 -4 h.1 a1.7 1.7 0 0 0 1.5 -1.1 a1.7 1.7 0 0 0 -.3 -1.8 l-.1 -.1 a2 2 0 1 1 2.8 -2.8 l.1 .1 a1.7 1.7 0 0 0 1.8 .3 H9 a1.7 1.7 0 0 0 1 -1.5 V3 a2 2 0 1 1 4 0 v.1 a1.7 1.7 0 0 0 1 1.5 a1.7 1.7 0 0 0 1.8 -.3 l.1 -.1 a2 2 0 1 1 2.8 2.8 l-.1 .1 a1.7 1.7 0 0 0 -.3 1.8 V9 a1.7 1.7 0 0 0 1.5 1 H21 a2 2 0 1 1 0 4 h-.1 a1.7 1.7 0 0 0 -1.5 1 Z" /></svg>
+        </a>
         <a className="cta sm" href={s.checked ? '#/today' : '#/setup'}>{s.checked ? 'Practise now' : 'Find my marks'}</a>
       </header>
       <nav className="tabbar" aria-label="Main">{links}</nav>

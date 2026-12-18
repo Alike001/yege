@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Home } from './screens/Home'
 import { Setup } from './screens/Setup'
+import { Settings } from './screens/Settings'
 import { Check } from './screens/Check'
 import { MyRoad } from './screens/Map'
 import { Practise } from './screens/Practise'
@@ -51,6 +52,7 @@ export default function App() {
     : h.startsWith('/race') ? <Race code={h.slice(6).toLowerCase()} />
     : h.startsWith('/setup') ? <Setup next={h.slice(7)} />
     : h === '/practise' ? <Practise />
+    : h === '/settings' ? <Settings />
     : h.startsWith('/learn/') ? <Learn key={h} subject={h.split('/')[2]} topic={h.split('/')[3] ?? ''} />
     : h === '/check' ? <Check />
     : h === '/map' ? <MyRoad />
