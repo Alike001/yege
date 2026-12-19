@@ -80,7 +80,7 @@ export function Home() {
           </Faq>
           <Faq q="Where do the questions come from?">
             JAMB past papers collected by <a href="https://aloc.com.ng" target="_blank" rel="noreferrer">ALOC Station</a>. Subjects: English, {SUBJECTS.map((x) => x.label).join(', ')}.
-            We leave out questions on old set novels, The 2027 novel is Wounds to Wings, so read it. The bus conductor’s voice is made by AI.
+            We leave out questions on old set novels. The 2027 novel is Wounds to Wings, so read it. The bus conductor’s voice is made by AI.
           </Faq>
           <Faq q="Are the answers right?">
             We checked. A second AI answered 896 of the questions without seeing the answer key, and we went through all 151 times it disagreed.

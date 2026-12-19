@@ -34,7 +34,7 @@ Students already study in WhatsApp groups. One person starts a race and sends th
 
 - **It ends with a lesson, not a trophy.** "All 4 of you missed Modern Physics", then straight to that topic.
 - **Right answers count, not speed.** There are no prizes, no stakes and no national ranking.
-- **Nobody has to wait.** A race stays open for about 3 days. One screen in class? Point phones at the QR code.
+- **Nobody has to wait.** Up to 60 people can join, and a race stays open for about 3 days. One screen in class? Point phones at the QR code.
 - **Nothing gets lost.** Your races stay on the Race page. Go back, close the page or lose your battery, and you carry on at the same question.
 - **Different subjects in one class?** A mixed race takes 10 questions from English and three more.
 - **On your own?** Three robots, clearly marked, drive with you until a classmate joins. They never count in the class result. You can also race them offline after one race in that subject.
