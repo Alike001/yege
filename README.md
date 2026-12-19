@@ -2,7 +2,7 @@
 
 **Find the topics that will raise your JAMB score, then race your class on them.**
 
-**Try it: [yege.vercel.app](https://yege.vercel.app)** · [See an example result](https://yege.vercel.app/#/example) (one tap, no test needed) · [Race robots in one minute](https://yege.vercel.app/#/race)
+**Try it: [yege.vercel.app](https://yege.vercel.app)** · [Watch the 86-second video](https://x.com/IamAlikeX/status/2134317241986412633) · [See an example result](https://yege.vercel.app/#/example) (one tap, no test needed) · [Race robots in one minute](https://yege.vercel.app/#/race)
 
 ![Yege home page: answer a real past question and the danfo drives on](docs/home.png)
 
