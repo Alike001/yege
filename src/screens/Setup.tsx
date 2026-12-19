@@ -3,46 +3,34 @@ import { go } from '../ui/bits'
 import { get, set } from '../lib/store'
 import { ENGLISH, label, SUBJECTS } from '../lib/subjects'
 import { loadPool } from '../lib/data'
+import data from '../lib/courses.json'
 
-// Common combinations, so most students finish this page in one tap. One usual choice per course, inside the 12 subjects
-// Yege has; many schools accept others. Checked against JAMB brochure summaries, 18 Dec 2026. The official list is IBASS.
-const P = 'physics', C = 'chemistry', B = 'biology', M = 'mathematics', E = 'economics', G = 'government', L = 'literature-in-english'
-const GROUPS: [string, [string, string[]][]][] = [
-  ['Sciences and health', [
-    ['Medicine', [P, C, B]], ['Nursing', [P, C, B]], ['Pharmacy', [P, C, B]], ['Medical Lab Science', [P, C, B]],
-    ['Microbiology', [B, C, P]], ['Agriculture', [C, B, M]],
-  ]],
-  ['Engineering and tech', [
-    ['Engineering', [M, P, C]], ['Computer Science', [M, P, C]], ['Architecture', [M, P, 'geography']],
-  ]],
-  ['Business and social sciences', [
-    ['Accounting', [M, E, 'accounting']], ['Business Admin', [M, E, 'commerce']], ['Economics', [M, E, G]],
-    ['Political Science', [G, E, L]], ['Mass Comm', [L, G, E]], ['International Relations', [E, L, G]],
-  ]],
-  ['Arts and law', [
-    ['Law', [L, G, 'crk']], ['English Studies', [L, G, 'crk']], ['Theatre Arts', [L, G, 'crk']],
-  ]],
+// Every course on JAMB's own list (IBASS) for ten large universities, read on 19 Dec 2026, with the three subjects beside
+// English that satisfy JAMB's written rule at the most of them. Each row: name, our subject letters ('' when we cannot choose),
+// how many universities accept them, how many state a rule, and then the universities that do not accept them, or, when there
+// are no letters, the subject JAMB asks for that Yege does not have.
+type Course = [name: string, letters: string, fits: number, of: number, notes: string[]]
+const ALL_COURSES = data as Course[]
+const SLUG: Record<string, string> = {
+  M: 'mathematics', P: 'physics', C: 'chemistry', B: 'biology', E: 'economics', G: 'government',
+  L: 'literature-in-english', O: 'geography', K: 'commerce', A: 'accounting', R: 'crk',
+}
+const slugs = (c: Course) => [...c[1]].map((x) => SLUG[x])
+const GROUPS: [string, string[]][] = [
+  ['Sciences and health', ['Medicine and Surgery', 'Nursing Science', 'Pharmacy', 'Medical Laboratory Science', 'Microbiology', 'Agriculture']],
+  ['Engineering and tech', ['Mechanical Engineering', 'Electrical and Electronics Engineering', 'Civil Engineering', 'Computer Science', 'Architecture']],
+  ['Business and social sciences', ['Accounting', 'Business Administration', 'Economics', 'Political Science', 'Mass Communication']],
+  ['Arts and law', ['Law', 'English Language', 'Theatre Arts']],
 ]
-// More courses for the search box. Same rule: one usual choice inside the 12 subjects Yege has. Courses that need a subject
-// Yege does not have (Agricultural Science, Fine Art, French, History, Music, Arabic, Nigerian languages) are left out.
-const Geo = 'geography', Com = 'commerce', Acc = 'accounting', Crk = 'crk'
-const MORE: [string, string[]][] = [
-  ['Dentistry', [P, C, B]], ['Physiotherapy', [P, C, B]], ['Radiography', [P, C, B]], ['Anatomy', [B, C, P]], ['Physiology', [B, C, P]],
-  ['Veterinary Medicine', [P, C, B]], ['Medical Rehabilitation', [P, C, B]], ['Biochemistry', [B, C, P]], ['Biological Sciences', [B, C, P]],
-  ['Botany', [B, C, P]], ['Zoology', [B, C, P]], ['Chemistry', [C, P, M]], ['Industrial Chemistry', [C, M, P]], ['Physics', [P, M, C]],
-  ['Mathematics', [M, P, C]], ['Statistics', [M, E, P]], ['Geology', [C, P, M]], ['Agricultural Economics', [C, B, M]],
-  ['Animal Science', [C, B, M]], ['Crop Science', [C, B, M]], ['Soil Science', [C, B, M]], ['Forestry', [C, B, M]], ['Fisheries', [C, B, P]],
-  ['Civil Engineering', [M, P, C]], ['Mechanical Engineering', [M, P, C]], ['Electrical Engineering', [M, P, C]], ['Chemical Engineering', [M, P, C]],
-  ['Computer Engineering', [M, P, C]], ['Petroleum Engineering', [M, P, C]], ['Agricultural Engineering', [M, P, C]], ['Marine Engineering', [M, P, C]],
-  ['Building', [M, P, C]], ['Quantity Surveying', [M, P, E]], ['Surveying and Geoinformatics', [M, P, Geo]], ['Urban and Regional Planning', [M, Geo, E]],
-  ['Estate Management', [M, E, Geo]], ['Banking and Finance', [M, E, Com]], ['Marketing', [M, E, Com]], ['Insurance', [M, E, Com]],
-  ['Public Administration', [G, E, L]], ['Sociology', [G, E, L]], ['Psychology', [G, E, L]], ['Criminology', [E, G, L]],
-  ['Human Resource Management', [E, G, M]], ['Industrial Relations', [M, E, G]], ['Social Work', [M, E, G]], ['Geography', [Geo, E, G]],
-  ['Library Science', [L, G, E]], ['Tourism', [M, E, Geo]], ['Demography', [M, E, Geo]], ['Linguistics', [L, G, Crk]],
-  ['Religious Studies', [Crk, L, G]], ['Philosophy', [G, L, Crk]], ['History and International Studies', [G, L, Crk]],
-  ['Business Education', [M, E, Com]], ['Accounting Education', [M, E, Acc]],
-]
-const ALL_COURSES = [...GROUPS.flatMap(([, c]) => c), ...MORE]
+const byName = (n: string) => ALL_COURSES.find((c) => c[0] === n)!
+const or = (xs: string[]) => xs.join(', ').replace(/, ([^,]+)$/, ' and $1')
+/** What JAMB's list says about this course, in one or two sentences. */
+export function courseNote([name, letters, fits, of, notes]: Course) {
+  if (!of) return `JAMB’s list has ${name}, but we could not read a clear subject rule for it. Check your school on IBASS, then pick your subjects below.`
+  if (!letters) return `For ${name}, JAMB’s list asks for ${notes.join(' or ')} at most of the schools we checked, and Yege does not have that yet. Pick the other subjects you will sit below.`
+  const where = of === 1 ? 'the one university where we found a rule' : fits === of ? `all ${of} universities where we found a rule` : `${fits} of the ${of} universities where we found a rule`
+  return `For ${name}, these subjects fit JAMB’s list at ${where}${notes.length ? `. Not at ${or(notes)}` : ''}. Other combinations can fit too.`
+}
 const IBASS = 'https://ibass.jamb.gov.ng/'
 
 // Long names do not fit a bus window on a small phone.
@@ -53,9 +41,14 @@ export function Setup({ next }: { next?: string }) {
   const [picked, setPicked] = useState<string[]>(s.subjects.filter((x) => x !== ENGLISH))
   const [course, setCourse] = useState('')
   const [find, setFind] = useState('')
-  const found = find.trim().length > 1 ? ALL_COURSES.filter(([n]) => n.toLowerCase().includes(find.trim().toLowerCase())).slice(0, 12) : null
-  const chip = ([name, slugs]: [string, string[]]) => (
-    <button key={name} className="chip" aria-pressed={course === name && slugs.every((x) => picked.includes(x))} onClick={() => { setCourse(name); take(slugs) }}>{name}</button>
+  const [all, setAll] = useState(false)
+  const q = find.trim().toLowerCase()
+  // Names that start with the words come first: "law" finds Law before anything that only contains it.
+  const found = q.length > 1
+    ? ALL_COURSES.filter((c) => c[0].toLowerCase().includes(q)).sort((x, y) => +y[0].toLowerCase().startsWith(q) - +x[0].toLowerCase().startsWith(q)).slice(0, 60)
+    : all ? ALL_COURSES : null
+  const chip = (c: Course) => (
+    <button key={c[0]} className="chip" aria-pressed={course === c[0]} onClick={() => { setCourse(c[0]); take(slugs(c)) }}>{c[0]}</button>
   )
   const left = 3 - picked.length
   const take = (slugs: string[]) => {
@@ -90,18 +83,20 @@ export function Setup({ next }: { next?: string }) {
       <div>
         <h2>Pick by course</h2>
         <input className="field course-find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={`Search ${ALL_COURSES.length} courses, e.g. Nursing`} aria-label="Search courses" />
+        {course && <p className="course-note" role="status">{courseNote(byName(course))}</p>}
         {found ? (
-          found.length ? <div className="chips">{found.map(chip)}</div>
-            : <p className="fine">“{find.trim()}” is not in our list. Check its subjects on <a href={IBASS} target="_blank" rel="noreferrer">IBASS</a>, JAMB’s official course list, then pick them below.</p>
-        ) : GROUPS.map(([group, courses]) => (
+          found.length ? <div className={all && q.length < 2 ? 'chips course-all' : 'chips'}>{found.map(chip)}</div>
+            : <p className="fine">“{find.trim()}” is not in our list. Check its subjects on <a href={IBASS} target="_blank" rel="noreferrer">IBASS</a>, JAMB’s own course list, then pick them below.</p>
+        ) : GROUPS.map(([group, names]) => (
           <div key={group} className="course-group">
             <h3>{group}</h3>
-            <div className="chips">{courses.map(chip)}</div>
+            <div className="chips">{names.map((n) => chip(byName(n)))}</div>
           </div>
         ))}
+        {q.length < 2 && <button className="quiet" onClick={() => setAll(!all)}>{all ? 'Show popular courses only' : `Show all ${ALL_COURSES.length} courses, A to Z`}</button>}
         <p className="fine">
-          Popular courses, not every course JAMB offers. Each sets one common subject choice, and schools differ, so confirm yours on{' '}
-          <a href={IBASS} target="_blank" rel="noreferrer">IBASS</a>, JAMB’s official course list.
+          From JAMB’s own course list for 10 large universities, read on 19 Dec 2026. Schools differ, so confirm yours on{' '}
+          <a href={IBASS} target="_blank" rel="noreferrer">IBASS</a> before you register.
         </p>
         <h2>Or pick them yourself</h2>
         <div className="tiles">

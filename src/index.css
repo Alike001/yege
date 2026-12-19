@@ -457,3 +457,7 @@ kbd { font: 700 .82rem/1 Onest, sans-serif; border: 1.5px solid currentColor; bo
 .focus .gear { display: none; }
 @media (max-width: 899px) { .gear { margin-left: auto; } }
 .course-find { width: 100%; max-width: none; margin: 0 0 8px; }
+.course-all { max-height: 340px; overflow: auto; padding: 4px; border: 2px solid var(--line); border-radius: 10px; }
+.course-note { margin: 4px 0 12px; padding: 12px 14px; border-radius: 10px; background: var(--mist); }
+.camera { margin: 8px 0 14px; } .camera video { display: block; width: 100%; max-height: 420px; border-radius: 14px; background: var(--tar); object-fit: contain; }
+.camera .go { margin-top: 14px; }

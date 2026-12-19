@@ -22,7 +22,7 @@ Your estimated score is painted on a Lagos danfo. Each weak topic is a bus stop 
 |---|---|---|
 | ![The road, with the score on the bus and topics as stops](docs/road.png) | ![A 2-minute lesson on chords in a circle](docs/learn.png) | ![Full-screen mock exam with a clock](docs/hall.png) |
 
-1. **Find.** Pick your course (18 shortcuts, with a link to JAMB's official course list) or your 4 subjects, then answer 12 past questions, 3 from each. No sign-up. You get an estimated score out of 400, and the road page shows in 3 steps how it is worked out.
+1. **Find.** Pick your course (364 courses from JAMB's own list for 10 large universities, each with a note on how many of them accept the subjects) or your 4 subjects, then answer 12 past questions, 3 from each. No sign-up. You get an estimated score out of 400, and the road page shows in 3 steps how it is worked out.
 2. **See.** The shortest list of topics that takes you to 150, 200, 250 or 300, what each is worth, how many candidates it moves you past, and a timetable up to UTME (15 March 2027).
 3. **Learn and fix.** A 2-minute lesson for the 3 biggest topics in English, Maths, Physics and Chemistry, then past questions on it. Ten questions a day move the bus.
 
@@ -48,7 +48,7 @@ How it works: the race code decides the 10 questions, so everyone gets the same 
 - **Topics:** what JAMB asks in 12 subjects, shown as 100 answer-sheet bubbles.
 - **Corrections:** every question you miss comes back until you get it right twice.
 - **Explain am:** any answer explained in English, Pidgin, Yorùbá, Hausa or Igbo.
-- **Notes to questions:** photograph a page of notes and get 5 questions from it. A photo that is not study material (a screenshot, a selfie) is refused instead of turned into a quiz.
+- **Notes to questions:** take a photo of a page of notes, with a phone or laptop camera, or choose one you have, and get 5 questions from it. A photo that is not study material (a screenshot, a selfie) is refused instead of turned into a quiz.
 - **Challenge a friend:** a WhatsApp link to a set you just finished. Nothing is stored on a server.
 - **Sounds and milestones:** a danfo horn for a right answer, air brakes for a wrong one, and a cheer when your estimate first passes 150, 200, 250 or 300. A Lagos bus conductor (an AI voice) cheers three right answers in a row, calms you after two wrong ones, and starts and ends each race. One tap turns sound off.
 - **Offline:** after the first download, lessons, practice and mocks work without data.
@@ -142,6 +142,6 @@ To test offline, run `pnpm build && pnpm preview`, or use the live site: load it
 
 ## Built with
 
-React, TypeScript, Vite, vite-plugin-pwa, Vercel Functions, [ALOC Station](https://aloc.com.ng) for past questions, Google Gemini Flash-Lite for explanations, notes and topic tagging, and Gemini's speech model for the conductor's voice (a voice designed from a written description, not a real person; the lines are kept as small files in `public/voice`). Lettering is [Danfo](https://github.com/Afrotype/danfo) by Afrotype and text is [Onest](https://fonts.google.com/specimen/Onest), both under the SIL Open Font License.
+React, TypeScript, Vite, vite-plugin-pwa, Vercel Functions, [ALOC Station](https://aloc.com.ng) for past questions, JAMB's [IBASS](https://ibass.jamb.gov.ng/) course list, Google Gemini Flash-Lite for explanations, notes and topic tagging, and Gemini's speech model for the conductor's voice (a voice designed from a written description, not a real person; the lines are kept as small files in `public/voice`). Lettering is [Danfo](https://github.com/Afrotype/danfo) by Afrotype and text is [Onest](https://fonts.google.com/specimen/Onest), both under the SIL Open Font License.
 
 Yege is not affiliated with JAMB.

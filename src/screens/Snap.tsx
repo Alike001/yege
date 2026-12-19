@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { N, useFocus, Waiting } from '../ui/bits'
 import { Quiz } from '../ui/Quiz'
 import { getJSON } from '../lib/data'
@@ -32,6 +32,13 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 export function Snap() {
   const s = useSave()
   const [st, setSt] = useState<{ busy?: boolean; err?: string; items?: Item[]; topic?: string; done?: Answer[] }>({})
+  const [cam, setCam] = useState(false)
+  const [touch] = useState(() => matchMedia('(pointer: coarse)').matches)
+  const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    e.target.value = '' // so the same photo can be tried again
+    if (f) run(f)
+  }
 
   const run = async (file: Blob) => {
     if (!navigator.onLine) return setSt({ err: 'You are offline. This one needs a little data.' })
@@ -87,11 +94,19 @@ export function Snap() {
         <p>Take a clear photo of one page. You get 5 JAMB-style questions from it in about 10 seconds.</p>
         {st.err && <p className="alert" role="alert">{st.err}</p>}
         <div className="go">
-          <label className="cta filebtn">
-            Take or choose a photo
-            <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) run(f) }} />
+          {touch ? (
+            // On a phone this opens the back camera itself.
+            <label className="cta filebtn">
+              Take a photo
+              <input type="file" accept="image/*" capture="environment" onChange={pick} />
+            </label>
+          ) : <button className="cta" onClick={() => setCam(true)}>Take a photo</button>}
+          <label className="btn ghost filebtn">
+            Choose a photo
+            <input type="file" accept="image/*" onChange={pick} />
           </label>
         </div>
+        {cam && <Camera onShot={(b) => { setCam(false); run(b) }} onClose={(err) => { setCam(false); if (err) setSt({ err }) }} />}
         <p className="fine">
           The photo goes to Google Gemini to write the questions, and Yege does not keep it. AI can make mistakes, so check against your notes.
           These do not change your JAMB estimate.
@@ -108,4 +123,44 @@ export function Snap() {
 function Ask(p: React.ComponentProps<typeof Quiz>) {
   useFocus()
   return <Quiz {...p} />
+}
+
+/** The laptop's camera, on the page. Phones use their own camera app instead. The camera is switched off when this closes. */
+function Camera({ onShot, onClose }: { onShot: (b: Blob) => void; onClose: (err?: string) => void }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const close = useRef(onClose)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    let stream: MediaStream | undefined
+    let gone = false
+    const ask = navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } } }) ?? Promise.reject(new Error('none'))
+    ask.then((s) => {
+      if (gone) return s.getTracks().forEach((t) => t.stop())
+      stream = s
+      if (video.current) video.current.srcObject = s
+    }).catch((e) => {
+      if (!gone) close.current(e?.name === 'NotAllowedError' ? 'The camera is blocked. Allow it in your browser, or choose a photo instead.' : 'We could not open a camera here. Choose a photo instead.')
+    })
+    return () => {
+      gone = true
+      stream?.getTracks().forEach((t) => t.stop())
+    }
+  }, [])
+  const shoot = () => {
+    const v = video.current!
+    const c = document.createElement('canvas')
+    c.width = v.videoWidth
+    c.height = v.videoHeight
+    c.getContext('2d')!.drawImage(v, 0, 0)
+    c.toBlob((b) => (b ? onShot(b) : onClose('That photo did not save. Please try again.')), 'image/jpeg', 0.9)
+  }
+  return (
+    <div className="camera">
+      <video ref={video} autoPlay playsInline muted onLoadedData={() => setReady(true)} aria-label="Camera view" />
+      <div className="go">
+        <button className="cta" disabled={!ready} onClick={shoot}>{ready ? 'Snap this page' : 'Opening the camera…'}</button>
+        <button className="quiet" onClick={() => onClose()}>Cancel</button>
+      </div>
+    </div>
+  )
 }

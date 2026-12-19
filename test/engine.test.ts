@@ -7,6 +7,7 @@ import { LESSONS } from '../src/lib/lessons.ts'
 // Run with: pnpm test
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 import { aimFor, estimateAll, mockSet, nextTarget, pathTo, scaled, studyPlan, todaySet } from '../src/lib/engine.ts'
 import { EXAMPLE_POOLS, EXAMPLE_STATS } from '../src/lib/example.ts'
 import { FIXED_AFTER, get, next } from '../src/lib/store.ts'
@@ -231,4 +232,15 @@ test('question text: a "<" that is not a tag stays visible, and spreadsheet cell
   assert.equal(fixText('3 < x <b>and</b> x<y'), '3 &lt; x <b>and</b> x&lt;y')
   assert.equal(fixText('car maintenance, gift+B10s(g) and some B28miscellaneous (m)'), 'car maintenance, gifts(g) and some miscellaneous (m)')
   assert.equal(fixText('H<sub>2</sub>O and vitamin B12 and <i>x</i>'), 'H<sub>2</sub>O and vitamin B12 and <i>x</i>')
+})
+
+test('course list: every row is complete, and a course with subjects has three different ones we really have', () => {
+  const rows = JSON.parse(readFileSync(new URL('../src/lib/courses.json', import.meta.url), 'utf8')) as [string, string, number, number, string[]][]
+  assert.equal(rows.length, 364)
+  assert.equal(new Set(rows.map((r) => r[0])).size, rows.length)
+  for (const [name, letters, fits, of, notes] of rows) {
+    assert.ok(letters === '' || (/^[MPCBEGLOKAR]{3}$/.test(letters) && new Set(letters).size === 3), name)
+    if (letters) assert.ok(fits > 0 && fits + notes.length === of, name)
+    else assert.ok(of === 0 || notes.length > 0, name)
+  }
 })
