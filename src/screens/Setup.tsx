@@ -27,7 +27,7 @@ const or = (xs: string[]) => xs.join(', ').replace(/, ([^,]+)$/, ' and $1')
 /** What JAMB's list says about this course, in one or two sentences. */
 export function courseNote([name, letters, fits, of, notes]: Course) {
   if (!of) return `JAMB’s list has ${name}, but we could not read a clear subject rule for it. Check your school on IBASS, then pick your subjects below.`
-  if (!letters) return `For ${name}, JAMB’s list asks for ${notes.join(' or ')} at most of the schools we checked, and Yege does not have that yet. Pick the other subjects you will sit below.`
+  if (!letters) return `For ${name}, JAMB’s list asks for ${notes.join(' or ')} at most of the schools we checked, and Yege does not have that yet. Pick the two others you will sit below, plus one more to fill the last seat. Your score here will not include ${notes.join(' or ')}.`
   const where = of === 1 ? 'the one university where we found a rule' : fits === of ? `all ${of} universities where we found a rule` : `${fits} of the ${of} universities where we found a rule`
   return `For ${name}, these subjects fit JAMB’s list at ${where}${notes.length ? `. Not at ${or(notes)}` : ''}. Other combinations can fit too.`
 }
